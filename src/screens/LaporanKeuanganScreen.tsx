@@ -15,19 +15,19 @@ export function LaporanKeuanganScreen() {
   const [period, setPeriod] = useState('Minggu Ini (Okt)');
 
   return (
-    <div className="flex-1 min-h-screen bg-[#eeeeee] p-7 flex flex-col gap-6">
+    <div className="flex-1 min-h-screen bg-[#eeeeee] p-4 sm:p-7 flex flex-col gap-5 sm:gap-6">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-[30px] font-bold text-[#0f172a] leading-tight">
+          <h1 className="text-[24px] sm:text-[30px] font-bold text-[#0f172a] leading-tight">
             Laporan Keuangan &amp; Arus Kas
           </h1>
-          <p className="text-[15px] text-[#64748b] mt-1">
+          <p className="text-[13px] sm:text-[15px] text-[#64748b] mt-1">
             Rekapitulasi pendapatan kotor, keuntungan bersih, dan pengeluaran operasional toko.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={() =>
@@ -35,14 +35,14 @@ export function LaporanKeuanganScreen() {
                 p === 'Minggu Ini (Okt)' ? 'Bulan Ini (Okt)' : 'Minggu Ini (Okt)'
               )
             }
-            className="h-11 px-4 rounded-xl bg-white border border-[#cbd5e1] text-[#334155] font-bold text-[14px] cursor-pointer"
+            className="min-h-[44px] px-4 rounded-xl bg-white border border-[#cbd5e1] text-[#334155] font-bold text-[13px] sm:text-[14px] cursor-pointer"
           >
             📅 {period} ▾
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="h-11 px-5 rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-[14px] cursor-pointer"
+            className="min-h-[44px] px-5 rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-[13px] sm:text-[14px] cursor-pointer"
           >
             🖨️ Cetak PDF
           </button>
@@ -50,7 +50,8 @@ export function LaporanKeuanganScreen() {
       </div>
 
       {/* Grouped Bar Chart Card */}
-      <div className="bg-white rounded-2xl border border-[#e2e8f0] p-6 shadow-sm">
+      <div className="bg-white rounded-2xl border border-[#e2e8f0] p-4 sm:p-6 shadow-sm overflow-x-auto">
+        <div className="min-w-[520px]">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <h2 className="text-[17px] font-bold text-[#0f172a]">
             Arus Kas Mingguan (Pemasukan vs Pengeluaran)
@@ -115,6 +116,7 @@ export function LaporanKeuanganScreen() {
               </span>
             ))}
           </div>
+        </div>
         </div>
       </div>
 

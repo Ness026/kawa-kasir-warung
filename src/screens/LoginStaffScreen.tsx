@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { StaffRole, StaffSession } from '../types';
 
 interface LoginStaffScreenProps {
@@ -11,34 +11,150 @@ const ROLES: { id: StaffRole; label: string }[] = [
   { id: 'Supervisor', label: 'Supervisor' },
 ];
 
+const SHIFTS: {
+  name: 'Shift 1 (Pagi - Siang)' | 'Shift 2 (Siang - Malam)';
+  shortName: string;
+  hours: string;
+}[] = [
+  {
+    name: 'Shift 1 (Pagi - Siang)',
+    shortName: 'Shift 1 (08:00-16:00)',
+    hours: 'Jam Kerja: 08:00 - 16:00 WIB',
+  },
+  {
+    name: 'Shift 2 (Siang - Malam)',
+    shortName: 'Shift 2 (16:00-00:00)',
+    hours: 'Jam Kerja: 16:00 - 00:00 WIB',
+  },
+];
+
+function formatThousands(digitsOnly: string): string {
+  const clean = digitsOnly.replace(/\D/g, '');
+  if (!clean) return '';
+  return Number(clean).toLocaleString('id-ID');
+}
+
 export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
   const [role, setRole] = useState<StaffRole>('Kasir Toko');
   const [shift, setShift] = useState<'Shift 1 (Pagi - Siang)' | 'Shift 2 (Siang - Malam)'>(
     'Shift 1 (Pagi - Siang)'
   );
   const [staffId, setStaffId] = useState('KW-KSR-0891 (Rizky Pratama)');
-  const [pin, setPin] = useState<string[]>(['1', '2', '3', '4', '', '']);
+  const [pin, setPin] = useState<string[]>(['1', '2', '3', '4', '5', '6']);
+  const [showPin, setShowPin] = useState(false);
   const [initialCash, setInitialCash] = useState('500.000');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handlePinChange = (index: number, value: string) => {
-    const digit = value.replace(/\D/g, '').slice(-1);
-    const next = [...pin];
-    next[index] = digit;
-    setPin(next);
-    if (digit && index < 5) {
-      const nextEl = document.getElementById(`pin-box-${index + 1}`);
-      nextEl?.focus();
+  const pinRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  const pinString = pin.join('');
+  const isStaffValid = staffId.trim().length > 0;
+  const isPinComplete = pinString.length === 6 && /^\d{6}$/.test(pinString);
+  const canSubmit = isStaffValid && isPinComplete;
+
+  const focusPinBox = (index: number) => {
+    const el = pinRefs.current[index];
+    if (el) {
+      el.focus();
+      el.select();
     }
+  };
+
+  const handlePinChange = (index: number, rawValue: string) => {
+    const digits = rawValue.replace(/\D/g, '');
+    if (!digits) {
+      const next = [...pin];
+      next[index] = '';
+      setPin(next);
+      return;
+    }
+
+    // Handle multi-digit input (e.g. mobile autofill or fast typing)
+    if (digits.length > 1) {
+      const next = [...pin];
+      for (let i = 0; i < digits.length && index + i < 6; i++) {
+        next[index + i] = digits[i];
+      }
+      setPin(next);
+      setErrorMsg(null);
+      const nextFocus = Math.min(5, index + digits.length);
+      focusPinBox(nextFocus);
+      return;
+    }
+
+    const next = [...pin];
+    next[index] = digits;
+    setPin(next);
+    setErrorMsg(null);
+
+    if (index < 5) {
+      focusPinBox(index + 1);
+    }
+  };
+
+  const handlePinKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace') {
+      e.preventDefault();
+      const next = [...pin];
+      if (next[index]) {
+        next[index] = '';
+        setPin(next);
+      } else if (index > 0) {
+        next[index - 1] = '';
+        setPin(next);
+        focusPinBox(index - 1);
+      }
+      return;
+    }
+
+    if (e.key === 'ArrowLeft' && index > 0) {
+      e.preventDefault();
+      focusPinBox(index - 1);
+    } else if (e.key === 'ArrowRight' && index < 5) {
+      e.preventDefault();
+      focusPinBox(index + 1);
+    }
+  };
+
+  const handlePinPaste = (index: number, e: React.ClipboardEvent<HTMLInputElement>) => {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+    if (!pasted) return;
+
+    const next = [...pin];
+    const startIdx = pasted.length === 6 ? 0 : index;
+    for (let i = 0; i < pasted.length && startIdx + i < 6; i++) {
+      next[startIdx + i] = pasted[i];
+    }
+    setPin(next);
+    setErrorMsg(null);
+    focusPinBox(Math.min(5, startIdx + pasted.length));
+  };
+
+  const handleCashChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setInitialCash(formatThousands(e.target.value));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const numericCash = Number(initialCash.replace(/\D/g, '')) || 500000;
+    if (!isStaffValid) {
+      setErrorMsg('ID Staff tidak boleh kosong.');
+      return;
+    }
+    if (!isPinComplete) {
+      setErrorMsg('Masukkan 6 digit PIN otorisasi dengan lengkap.');
+      const firstEmpty = pin.findIndex((d) => !d);
+      focusPinBox(firstEmpty >= 0 ? firstEmpty : 0);
+      return;
+    }
+
+    setErrorMsg(null);
+    const numericCash = Number(initialCash.replace(/\D/g, '')) || 0;
     const matchName = staffId.match(/\(([^)]+)\)/);
     onLogin({
       role,
-      staffId,
-      staffName: matchName ? matchName[1] : 'Rizky Pratama',
+      staffId: staffId.trim(),
+      staffName: matchName ? matchName[1] : staffId.trim(),
       shift,
       initialCash: numericCash,
     });
@@ -46,14 +162,64 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
 
   return (
     <div className="min-h-screen w-full flex flex-col lg:flex-row bg-[#f8fafc] overflow-x-hidden">
-      {/* Left Brand & Shift Panel */}
-      <div className="w-full lg:w-[38%] lg:min-w-[380px] bg-gradient-to-br from-[#14532d] via-[#166534] to-[#15803d] text-white p-8 lg:p-10 flex flex-col justify-between relative overflow-hidden">
-        {/* Decorative subtle shapes matching Figma */}
+      {/* Mobile Compact Header (< lg) */}
+      <div className="lg:hidden bg-gradient-to-br from-[#14532d] via-[#166534] to-[#15803d] text-white px-4 py-5 relative overflow-hidden">
+        <div className="pointer-events-none absolute -top-12 -right-12 w-36 h-36 rounded-full bg-white/5" />
+        <div className="relative z-10 flex items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl bg-[#279141] flex items-center justify-center border border-white/15 shrink-0">
+              <img
+                src="/assets/847dbe8ab50db878.svg"
+                alt="KAWA"
+                className="w-7 h-7 object-contain"
+              />
+            </div>
+            <div>
+              <div className="text-[20px] font-bold leading-none">KAWA</div>
+              <div className="text-[10px] font-bold text-[#86efac] tracking-wider mt-0.5">
+                POINT OF SALE SYSTEM
+              </div>
+            </div>
+          </div>
+
+          <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 rounded-full px-3 py-1 text-[11px] font-bold text-[#e2e8f0]">
+            <span className="w-2 h-2 rounded-full bg-[#4ade80]" />
+            POSS#01
+          </span>
+        </div>
+
+        {/* Compact Shift Selector on Mobile */}
+        <div className="relative z-10 grid grid-cols-2 gap-2">
+          {SHIFTS.map((item) => {
+            const selected = shift === item.name;
+            return (
+              <button
+                key={item.name}
+                type="button"
+                onClick={() => setShift(item.name)}
+                className={`min-h-[44px] rounded-xl px-3 py-2 border text-left transition-colors cursor-pointer ${
+                  selected
+                    ? 'bg-white/15 border-[#4ade80] text-white'
+                    : 'bg-white/5 border-white/15 text-[#cbd5e1] hover:bg-white/10'
+                }`}
+              >
+                <div className="text-[11px] font-bold text-[#86efac] flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80]" />
+                  SHIFT AKTIF
+                </div>
+                <div className="text-[12px] font-bold truncate mt-0.5">{item.shortName}</div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Desktop Left Brand & Shift Panel (lg+) */}
+      <div className="hidden lg:flex lg:w-[38%] lg:min-w-[380px] bg-gradient-to-br from-[#14532d] via-[#166534] to-[#15803d] text-white p-10 flex-col justify-between relative overflow-hidden">
         <div className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-white/5" />
         <div className="pointer-events-none absolute -bottom-24 -right-20 w-80 h-80 rounded-full bg-white/5" />
 
         <div className="relative z-10">
-          {/* Logo */}
           <div className="flex items-center gap-4 mb-5">
             <div className="w-14 h-14 rounded-2xl bg-[#279141] flex items-center justify-center shadow-md border border-white/15">
               <img
@@ -75,7 +241,6 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
             Outlet Pusat: POSS#01
           </div>
 
-          {/* Welcome */}
           <div className="mb-8">
             <h2 className="text-[32px] font-bold leading-tight">
               Selamat Datang,
@@ -88,25 +253,15 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
             </p>
           </div>
 
-          {/* Shift Cards */}
           <div className="space-y-4">
-            {[
-              {
-                name: 'Shift 1 (Pagi - Siang)' as const,
-                hours: 'Jam Kerja: 08:00 - 16:00 WIB',
-              },
-              {
-                name: 'Shift 2 (Siang - Malam)' as const,
-                hours: 'Jam Kerja: 16:00 - 00:00 WIB',
-              },
-            ].map((item) => {
+            {SHIFTS.map((item) => {
               const selected = shift === item.name;
               return (
                 <button
                   key={item.name}
                   type="button"
                   onClick={() => setShift(item.name)}
-                  className={`w-full text-left rounded-2xl p-5 border transition-all cursor-pointer ${
+                  className={`w-full text-left rounded-2xl p-5 border transition-colors cursor-pointer ${
                     selected
                       ? 'bg-white/15 border-[#4ade80] shadow-lg'
                       : 'bg-white/5 border-white/15 hover:bg-white/10'
@@ -138,9 +293,9 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
       </div>
 
       {/* Right Login Form Panel */}
-      <div className="flex-1 flex flex-col px-12 py-8">
+      <div className="flex-1 flex flex-col px-4 py-5 sm:px-8 sm:py-6 lg:px-12 lg:py-8">
         {/* Top Metadata */}
-        <div className="flex items-center justify-between text-[15px] font-bold mb-8">
+        <div className="flex items-center justify-between text-[12px] sm:text-[15px] font-bold mb-4 lg:mb-8">
           <span className="text-[#64748b]">Jumat, 16 Oktober 2026</span>
           <span className="text-[#166534]">Terminal ID: POS-JKT-04</span>
         </div>
@@ -149,19 +304,30 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
         <div className="flex-1 flex items-center justify-center">
           <form
             onSubmit={handleSubmit}
-            className="w-full max-w-[660px] bg-white rounded-3xl border border-[#e2e8f0] shadow-sm p-10"
+            className="w-full max-w-[660px] bg-white rounded-2xl sm:rounded-3xl border border-[#e2e8f0] shadow-sm p-5 sm:p-8 lg:p-10"
           >
-            <h2 className="text-[28px] font-bold text-[#0f172a]">Login Staff &amp; Kasir</h2>
-            <p className="text-[15px] text-[#64748b] mt-1 mb-7">
+            <h2 className="text-[22px] sm:text-[28px] font-bold text-[#0f172a]">
+              Login Staff &amp; Kasir
+            </h2>
+            <p className="text-[13px] sm:text-[15px] text-[#64748b] mt-1 mb-6">
               Pilih role, masukkan ID Staff dan PIN untuk otorisasi mesin kasir.
             </p>
 
+            {errorMsg && (
+              <div
+                role="alert"
+                className="mb-5 rounded-xl bg-[#fef2f2] border border-[#fecaca] px-4 py-3 text-[13px] font-bold text-[#b91c1c]"
+              >
+                ⚠️ {errorMsg}
+              </div>
+            )}
+
             {/* Role Selection */}
-            <div className="mb-6">
-              <label className="block text-[12px] font-bold text-[#334155] tracking-wider uppercase mb-2.5">
+            <div className="mb-5">
+              <label className="block text-[12px] font-bold text-[#334155] tracking-wider uppercase mb-2">
                 PILIH ROLE / DIVISI
               </label>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
                 {ROLES.map((r) => {
                   const active = role === r.id;
                   return (
@@ -169,18 +335,18 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
                       key={r.id}
                       type="button"
                       onClick={() => setRole(r.id)}
-                      className={`h-12 rounded-xl border px-4 flex items-center gap-2.5 font-bold text-[14px] transition-all cursor-pointer ${
+                      className={`min-h-[46px] rounded-xl border px-4 flex items-center gap-2.5 font-bold text-[14px] transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#166534]/30 ${
                         active
                           ? 'bg-[#f0fdf4] border-[#166534] text-[#166534]'
                           : 'bg-[#f8fafc] border-[#e2e8f0] text-[#64748b] hover:bg-slate-100'
                       }`}
                     >
                       <span
-                        className={`w-2.5 h-2.5 rounded-full ${
+                        className={`w-2.5 h-2.5 rounded-full shrink-0 ${
                           active ? 'bg-[#166534]' : 'bg-[#94a3b8]'
                         }`}
                       />
-                      {r.label}
+                      <span>{r.label}</span>
                     </button>
                   );
                 })}
@@ -188,65 +354,102 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
             </div>
 
             {/* Staff ID */}
-            <div className="mb-6">
-              <label className="block text-[12px] font-bold text-[#334155] tracking-wider uppercase mb-2">
+            <div className="mb-5">
+              <label
+                htmlFor="staff-id-input"
+                className="block text-[12px] font-bold text-[#334155] tracking-wider uppercase mb-2"
+              >
                 ID STAFF / SCAN KARTU KARYAWAN
               </label>
-              <div className="h-14 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] px-4 flex items-center gap-3 focus-within:border-[#166534] focus-within:bg-white transition-colors">
-                <span className="text-[#64748b] text-lg">👤</span>
+              <div className="min-h-[48px] h-13 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] px-4 flex items-center gap-3 focus-within:border-[#166534] focus-within:ring-2 focus-within:ring-[#166534]/20 focus-within:bg-white transition-colors">
+                <span className="text-[#64748b] text-lg pointer-events-none">👤</span>
                 <input
+                  id="staff-id-input"
                   type="text"
                   value={staffId}
-                  onChange={(e) => setStaffId(e.target.value)}
-                  className="flex-1 bg-transparent font-bold text-[15px] text-[#0f172a] outline-none"
+                  onChange={(e) => {
+                    setStaffId(e.target.value);
+                    setErrorMsg(null);
+                  }}
+                  placeholder="Contoh: KW-KSR-0891 (Rizky Pratama)"
+                  className="flex-1 min-w-0 bg-transparent font-bold text-[14px] sm:text-[15px] text-[#0f172a] outline-none"
                 />
-                <span className="text-[#64748b] text-lg" title="Scan Kartu">
+                <span className="text-[#64748b] text-lg pointer-events-none" title="Scan Kartu">
                   ⊞
                 </span>
               </div>
             </div>
 
-            {/* 6-digit PIN */}
-            <div className="mb-6">
-              <label className="block text-[12px] font-bold text-[#334155] tracking-wider uppercase mb-2">
-                PIN OTORISASI (6 DIGIT)
-              </label>
-              <div className="grid grid-cols-6 gap-3">
+            {/* Native 6-digit PIN */}
+            <div className="mb-5">
+              <div className="flex items-center justify-between mb-2">
+                <label className="block text-[12px] font-bold text-[#334155] tracking-wider uppercase">
+                  PIN OTORISASI (6 DIGIT)
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setShowPin((v) => !v)}
+                  className="text-[12px] font-bold text-[#166534] hover:underline px-2 py-1 rounded-md cursor-pointer"
+                >
+                  {showPin ? 'Sembunyikan PIN' : 'Lihat PIN'}
+                </button>
+              </div>
+              <div className="grid grid-cols-6 gap-2 sm:gap-3">
                 {pin.map((digit, idx) => (
                   <input
                     key={idx}
+                    ref={(el) => {
+                      pinRefs.current[idx] = el;
+                    }}
                     id={`pin-box-${idx}`}
-                    type="password"
+                    aria-label={`Digit PIN ke-${idx + 1}`}
+                    type={showPin ? 'text' : 'password'}
                     inputMode="numeric"
+                    pattern="[0-9]*"
+                    autoComplete={idx === 0 ? 'one-time-code' : 'off'}
                     maxLength={1}
                     value={digit}
+                    onFocus={(e) => e.target.select()}
                     onChange={(e) => handlePinChange(idx, e.target.value)}
-                    className={`h-14 rounded-xl border-2 text-center text-2xl font-bold outline-none transition-all ${
+                    onKeyDown={(e) => handlePinKeyDown(idx, e)}
+                    onPaste={(e) => handlePinPaste(idx, e)}
+                    className={`w-full min-w-0 h-12 sm:h-14 rounded-xl border-2 text-center text-xl sm:text-2xl font-bold outline-none transition-colors ${
                       digit
-                        ? 'bg-[#f0fdf4] border-[#166534] text-[#166534]'
-                        : 'bg-[#f8fafc] border-[#cbd5e1] focus:border-[#2563eb] focus:bg-white'
+                        ? 'bg-[#f0fdf4] border-[#166534] text-[#166534] focus:ring-2 focus:ring-[#166534]/30'
+                        : 'bg-[#f8fafc] border-[#cbd5e1] text-[#0f172a] focus:border-[#166534] focus:ring-2 focus:ring-[#166534]/30 focus:bg-white'
                     }`}
                   />
                 ))}
               </div>
+              <p className="text-[11px] text-[#64748b] mt-1.5">
+                {isPinComplete
+                  ? '✓ 6 digit PIN terisi lengkap'
+                  : `Lengkapi ${6 - pinString.length} digit PIN lagi`}
+              </p>
             </div>
 
             {/* Modal Awal Kas */}
-            <div className="mb-7">
-              <label className="block text-[12px] font-bold text-[#334155] tracking-wider uppercase mb-2">
+            <div className="mb-6">
+              <label
+                htmlFor="initial-cash-input"
+                className="block text-[12px] font-bold text-[#334155] tracking-wider uppercase mb-2"
+              >
                 MODAL AWAL KAS DI LACI (CASH DRAWER)
               </label>
-              <div className="h-14 rounded-xl border border-[#cbd5e1] bg-white flex items-center overflow-hidden focus-within:border-[#166534]">
-                <span className="h-full px-4 bg-[#f1f5f9] border-r border-[#e2e8f0] flex items-center font-bold text-[#475569] text-[15px]">
+              <div className="min-h-[48px] h-13 rounded-xl border border-[#cbd5e1] bg-white flex items-center overflow-hidden focus-within:border-[#166534] focus-within:ring-2 focus-within:ring-[#166534]/20">
+                <span className="h-full px-3.5 sm:px-4 bg-[#f1f5f9] border-r border-[#e2e8f0] flex items-center font-bold text-[#475569] text-[14px] sm:text-[15px] shrink-0">
                   Rp
                 </span>
                 <input
+                  id="initial-cash-input"
                   type="text"
+                  inputMode="numeric"
                   value={initialCash}
-                  onChange={(e) => setInitialCash(e.target.value)}
-                  className="flex-1 px-4 font-bold text-[19px] text-[#0f172a] outline-none"
+                  onChange={handleCashChange}
+                  placeholder="0"
+                  className="flex-1 min-w-0 px-3 sm:px-4 font-bold text-[17px] sm:text-[19px] text-[#0f172a] outline-none font-mono-num"
                 />
-                <span className="pr-4 font-bold text-[13px] text-[#64748b]">
+                <span className="hidden sm:inline pr-4 font-bold text-[13px] text-[#64748b] shrink-0">
                   Uang Pecahan Kecil
                 </span>
               </div>
@@ -255,14 +458,18 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
             {/* Submit Button */}
             <button
               type="submit"
-              className="w-full h-14 rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-[16px] transition-colors cursor-pointer shadow-sm"
+              disabled={!canSubmit}
+              className="w-full min-h-[48px] h-13 rounded-xl bg-[#166534] hover:bg-[#15803d] active:bg-[#14532d] disabled:bg-[#94a3b8] disabled:cursor-not-allowed text-white font-bold text-[15px] sm:text-[16px] transition-colors cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-[#166534]/40"
             >
               Buka Kasir &amp; Mulai Shift ➔
             </button>
 
-            <p className="text-center text-[13px] text-[#64748b] mt-5 flex items-center justify-center gap-2">
+            <p className="text-center text-[12px] sm:text-[13px] text-[#64748b] mt-4 flex items-center justify-center gap-2">
               <span>🔒</span>
-              Sesi kasir tercatat dalam log audit shift. Pastikan fisik uang laci sesuai modal awal.
+              <span>
+                Sesi kasir tercatat dalam log audit shift. Pastikan fisik uang laci sesuai modal
+                awal.
+              </span>
             </p>
           </form>
         </div>

@@ -59,104 +59,102 @@ export function DashboardScreen({
   return (
     <div className="flex-1 flex flex-col min-h-screen bg-[#eeeeee]">
       {/* Top Bar */}
-      <header className="bg-white border-b border-[#e2e8f0] px-8 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-6">
-          <div>
-            <div className="flex items-center gap-3">
-              <h1 className="font-['Inter',sans-serif] font-semibold text-[22px] text-black">
-                {storeName || 'NamaWarung'}
-              </h1>
-              <span className="bg-[#a5e8b6] text-[#279141] font-semibold text-[18px] px-5 py-0.5 rounded-full">
-                Buka
-              </span>
-            </div>
-            <p className="text-[13px] font-bold text-[#64748b] mt-0.5">
-              Kasir Bertugas:{' '}
-              <span className="text-[#166534]">{session.staffName}</span> ({session.shift})
-            </p>
+      <header className="bg-white border-b border-[#e2e8f0] px-4 sm:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <h1 className="font-['Inter',sans-serif] font-semibold text-[18px] sm:text-[22px] text-black truncate">
+              {storeName || 'NamaWarung'}
+            </h1>
+            <span className="bg-[#a5e8b6] text-[#279141] font-semibold text-[13px] sm:text-[16px] px-3.5 sm:px-4 py-0.5 rounded-full shrink-0">
+              Buka
+            </span>
           </div>
+          <p className="text-[12px] sm:text-[13px] font-bold text-[#64748b] mt-1">
+            Kasir Bertugas:{' '}
+            <span className="text-[#166534]">{session.staffName}</span> ({session.shift})
+          </p>
         </div>
 
-        <div className="flex items-center gap-3 text-[#6c6c6c] font-['Inter',sans-serif] font-semibold text-[20px]">
-          <img src="/assets/4bb8871ef78af901.svg" alt="" className="w-7 h-7" />
+        <div className="flex items-center gap-2 text-[#6c6c6c] font-['Inter',sans-serif] font-semibold text-[13px] sm:text-[18px] shrink-0">
+          <img src="/assets/4bb8871ef78af901.svg" alt="" className="w-5 h-5 sm:w-6 sm:h-6" />
           <span>Jumat, 16 Oktober 2026</span>
         </div>
       </header>
 
       {/* Dark Green Banner */}
-      <div className="bg-[#166534] px-8 pt-6 pb-20">
-        <h2 className="font-['Inter',sans-serif] font-semibold text-[30px] text-white">
+      <div className="bg-[#166534] px-4 sm:px-8 pt-5 sm:pt-6 pb-20">
+        <h2 className="font-['Inter',sans-serif] font-semibold text-[24px] sm:text-[30px] text-white">
           Ringkasan Toko
         </h2>
       </div>
 
       {/* Main Content overlapping banner */}
-      <div className="px-8 -mt-14 pb-8 flex-1 flex flex-col gap-6">
+      <div className="px-4 sm:px-8 -mt-14 pb-8 flex-1 flex flex-col gap-5 sm:gap-6">
         {/* 4 KPI Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
           {/* Card 1 */}
-          <div className="bg-white rounded-2xl border border-[#e2e8f0] p-5 shadow-sm flex flex-col justify-between">
-            <div className="flex items-center justify-between">
+          <div className="bg-white rounded-2xl border border-[#e2e8f0] p-5 shadow-sm flex flex-col justify-between gap-2">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-[13px] font-bold text-[#475569]">
                 Total Pendapatan Hari Ini
               </span>
-              <span className="w-9 h-9 rounded-full bg-[#dcfce7] text-[#166534] flex items-center justify-center font-bold text-sm">
+              <span className="w-9 h-9 rounded-full bg-[#dcfce7] text-[#166534] flex items-center justify-center font-bold text-sm shrink-0">
                 ↗
               </span>
             </div>
-            <div className="text-[24px] font-bold text-[#0f172a] mt-2">
+            <div className="text-[22px] sm:text-[24px] font-bold text-[#0f172a]">
               {formatRp(todayRevenue)}
             </div>
-            <div className="text-[13px] text-[#64748b] mt-1">
+            <div className="text-[13px] text-[#64748b]">
               {14 + completedTx.length} Transaksi Berhasil
             </div>
           </div>
 
           {/* Card 2 */}
-          <div className="bg-white rounded-2xl border border-[#e2e8f0] p-5 shadow-sm flex flex-col justify-between">
-            <div className="flex items-center justify-between">
+          <div className="bg-white rounded-2xl border border-[#e2e8f0] p-5 shadow-sm flex flex-col justify-between gap-2">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-[13px] font-bold text-[#475569]">Keuntungan Hari Ini</span>
-              <span className="w-9 h-9 rounded-full bg-[#dcfce7] text-[#166534] flex items-center justify-center font-bold text-xs">
+              <span className="w-9 h-9 rounded-full bg-[#dcfce7] text-[#166534] flex items-center justify-center font-bold text-xs shrink-0">
                 Rp
               </span>
             </div>
-            <div className="text-[24px] font-bold text-[#166534] mt-2">
+            <div className="text-[22px] sm:text-[24px] font-bold text-[#166534]">
               {formatRp(todayProfit)}
             </div>
-            <div className="text-[13px] font-bold text-[#15803d] mt-1">
+            <div className="text-[13px] font-bold text-[#15803d]">
               Margin Keuntungan ~66.6%
             </div>
           </div>
 
           {/* Card 3 */}
-          <div className="bg-white rounded-2xl border border-[#e2e8f0] p-5 shadow-sm flex flex-col justify-between">
-            <div className="flex items-center justify-between">
+          <div className="bg-white rounded-2xl border border-[#e2e8f0] p-5 shadow-sm flex flex-col justify-between gap-2">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-[13px] font-bold text-[#475569]">Transaksi Baru</span>
-              <span className="w-9 h-9 rounded-full bg-[#f1f5f9] text-[#475569] flex items-center justify-center text-sm">
+              <span className="w-9 h-9 rounded-full bg-[#f1f5f9] text-[#475569] flex items-center justify-center text-sm shrink-0">
                 🧾
               </span>
             </div>
-            <div className="text-[24px] font-bold text-[#0f172a] mt-2">
+            <div className="text-[22px] sm:text-[24px] font-bold text-[#0f172a]">
               {14 + completedTx.length}{' '}
               <span className="text-[#64748b] font-bold">Pesanan</span>
             </div>
-            <div className="text-[13px] text-[#64748b] mt-1">Rata-rata Rp 11.111/trx</div>
+            <div className="text-[13px] text-[#64748b]">Rata-rata Rp 11.111/trx</div>
           </div>
 
           {/* Card 4: Low Stock Alert (opens Overlay) */}
           <button
             type="button"
             onClick={onOpenLowStockOverlay}
-            className="bg-[#fff7ed] hover:bg-[#ffedd5] rounded-2xl border border-[#fed7aa] p-5 shadow-sm text-left transition-colors cursor-pointer flex flex-col justify-between"
+            className="bg-[#fff7ed] hover:bg-[#ffedd5] rounded-2xl border border-[#fed7aa] p-5 shadow-sm text-left transition-colors cursor-pointer flex flex-col justify-between gap-2 min-h-[120px]"
           >
-            <div className="flex items-center justify-between w-full">
+            <div className="flex items-center justify-between w-full gap-2">
               <span className="text-[13px] font-bold text-[#c2410c]">STOK MENIPIS</span>
-              <span className="text-base">⚠️</span>
+              <span className="text-base shrink-0">⚠️</span>
             </div>
-            <div className="text-[22px] font-bold text-[#9a3412] leading-snug mt-2">
+            <div className="text-[20px] sm:text-[22px] font-bold text-[#9a3412] leading-snug">
               {lowStockCount} Barang Butuh Restok Segera
             </div>
-            <div className="text-[12px] font-bold text-[#c2410c] mt-1">
+            <div className="text-[12px] font-bold text-[#c2410c]">
               Klik untuk lihat daftar ➔
             </div>
           </button>

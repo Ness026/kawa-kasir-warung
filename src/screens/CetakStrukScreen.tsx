@@ -24,14 +24,14 @@ export function CetakStrukScreen({
   };
 
   return (
-    <div className="flex-1 min-h-screen bg-[#eeeeee] p-7 flex flex-col">
+    <div className="flex-1 min-h-screen bg-[#eeeeee] p-4 sm:p-7 flex flex-col">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5 sm:mb-6">
         <div>
-          <h1 className="text-[30px] font-bold text-[#0f172a] leading-tight">
+          <h1 className="text-[24px] sm:text-[30px] font-bold text-[#0f172a] leading-tight">
             Cetak Struk Kasir
           </h1>
-          <p className="text-[14px] text-[#64748b] mt-1">
+          <p className="text-[13px] sm:text-[14px] text-[#64748b] mt-1">
             Pratinjau fisik kertas cetak dan pengaturan printer kasir thermal.
           </p>
         </div>
@@ -104,19 +104,21 @@ export function CetakStrukScreen({
             {/* Totals */}
             <div className="space-y-1 text-[12px]">
               <div className="flex justify-between text-[#475569]">
-                <span>Subtotal ({transaction.items.length} Item)</span>
+                <span>
+                  Subtotal ({transaction.items.reduce((s, i) => s + i.qty, 0)} Item)
+                </span>
                 <span className="font-mono-num font-bold text-[#0f172a]">
                   {formatRp(transaction.subtotal)}
                 </span>
               </div>
               <div className="flex justify-between text-[#475569]">
-                <span>Diskon Promosi 5%</span>
+                <span>Diskon Promosi</span>
                 <span className="font-mono-num font-bold text-[#166534]">
                   - {formatRp(transaction.discount)}
                 </span>
               </div>
               <div className="flex justify-between text-[#475569]">
-                <span>PB1 / Resto Tax (10%)</span>
+                <span>PPN Toko (0%)</span>
                 <span className="font-mono-num font-bold text-[#0f172a]">
                   {formatRp(transaction.tax)}
                 </span>

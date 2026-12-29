@@ -69,30 +69,30 @@ export function StokBarangScreen({
   };
 
   return (
-    <div className="flex-1 min-h-screen bg-[#eeeeee] p-7 flex flex-col">
+    <div className="flex-1 min-h-screen bg-[#eeeeee] p-4 sm:p-7 flex flex-col">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-5 sm:mb-6">
         <div>
-          <h1 className="text-[30px] font-bold text-[#0f172a] leading-tight">
+          <h1 className="text-[24px] sm:text-[30px] font-bold text-[#0f172a] leading-tight">
             Barang Dalam Stok &amp; Inventori
           </h1>
-          <p className="text-[15px] text-[#64748b] mt-1">
+          <p className="text-[13px] sm:text-[15px] text-[#64748b] mt-1">
             Kelola persediaan barang sembako &amp; toko retail secara realtime.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={() => setFilter('Stok Menipis')}
-            className="h-11 px-5 rounded-xl bg-white border border-[#cbd5e1] text-[#334155] font-bold text-[14px] hover:bg-slate-50 cursor-pointer"
+            className="min-h-[44px] px-4 sm:px-5 rounded-xl bg-white border border-[#cbd5e1] text-[#334155] font-bold text-[13px] sm:text-[14px] hover:bg-slate-50 cursor-pointer"
           >
             📦 Riwayat Masuk
           </button>
           <button
             type="button"
             onClick={() => setShowAddModal(true)}
-            className="h-11 px-5 rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-[14px] cursor-pointer"
+            className="min-h-[44px] px-4 sm:px-5 rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-[13px] sm:text-[14px] cursor-pointer"
           >
             + Tambah Barang
           </button>
@@ -188,7 +188,7 @@ export function StokBarangScreen({
                     setEditingProduct(item);
                     setStockDelta('10');
                   }}
-                  className="w-full h-10 rounded-xl bg-[#f8fafc] hover:bg-[#f0fdf4] border border-[#cbd5e1] hover:border-[#279141] text-[#0f172a] hover:text-[#166534] font-bold text-[13px] transition-colors cursor-pointer"
+                  className="w-full min-h-[44px] rounded-xl bg-[#f8fafc] hover:bg-[#f0fdf4] border border-[#cbd5e1] hover:border-[#279141] text-[#0f172a] hover:text-[#166534] font-bold text-[13px] transition-colors cursor-pointer"
                 >
                   Ubah / Tambah Stok
                 </button>

@@ -39,12 +39,14 @@ export function PengaturanScreen({
   };
 
   return (
-    <div className="flex-1 min-h-screen bg-[#eeeeee] p-7 flex flex-col justify-between">
+    <div className="flex-1 min-h-screen bg-[#eeeeee] p-4 sm:p-7 flex flex-col justify-between">
       <div>
         {/* Header */}
-        <div className="mb-6">
-          <h1 className="text-[36px] font-bold text-[#0f172a] leading-tight">Pengaturan</h1>
-          <p className="text-[16px] text-[#64748b] mt-1">
+        <div className="mb-5 sm:mb-6">
+          <h1 className="text-[26px] sm:text-[36px] font-bold text-[#0f172a] leading-tight">
+            Pengaturan
+          </h1>
+          <p className="text-[14px] sm:text-[16px] text-[#64748b] mt-1">
             Kelola profil Toko, Printer dan Metode Pembayaran anda.
           </p>
         </div>

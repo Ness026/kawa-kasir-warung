@@ -10,7 +10,6 @@ import { CetakStrukScreen } from './screens/CetakStrukScreen';
 import { DashboardScreen } from './screens/DashboardScreen';
 import { KasirScreen } from './screens/KasirScreen';
 import { LaporanKeuanganScreen } from './screens/LaporanKeuanganScreen';
-import { LoadingScreen } from './screens/LoadingScreen';
 import { LoginStaffScreen } from './screens/LoginStaffScreen';
 import { PengaturanScreen } from './screens/PengaturanScreen';
 import { RiwayatTransaksiScreen } from './screens/RiwayatTransaksiScreen';
@@ -25,28 +24,70 @@ import type {
   TransactionRecord,
 } from './types';
 
-export function App() {
-  const [screen, setScreen] = useState<ScreenId>('login');
-  const [session, setSession] = useState<StaffSession>({
-    role: 'Kasir Toko',
-    staffId: 'KW-KSR-0891 (Rizky Pratama)',
-    staffName: 'Adam Wong',
-    shift: 'Shift 1 (Pagi - Siang)',
-    initialCash: 500000,
-  });
+function readStorage<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
-  const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
-  const [transactions, setTransactions] = useState<TransactionRecord[]>(INITIAL_TRANSACTIONS);
-  const [settings, setSettings] = useState<StoreSettings>(INITIAL_SETTINGS);
+export function App() {
+  const [screen, setScreen] = useState<ScreenId>(() =>
+    readStorage<ScreenId>('kawa_screen', 'login')
+  );
+  const [session, setSession] = useState<StaffSession>(() =>
+    readStorage<StaffSession>('kawa_session', {
+      role: 'Kasir Toko',
+      staffId: 'KW-KSR-0891 (Rizky Pratama)',
+      staffName: 'Adam Wong',
+      shift: 'Shift 1 (Pagi - Siang)',
+      initialCash: 500000,
+    })
+  );
+
+  const [products, setProducts] = useState<Product[]>(() =>
+    readStorage<Product[]>('kawa_products', INITIAL_PRODUCTS)
+  );
+  const [transactions, setTransactions] = useState<TransactionRecord[]>(() =>
+    readStorage<TransactionRecord[]>('kawa_transactions', INITIAL_TRANSACTIONS)
+  );
+  const [settings, setSettings] = useState<StoreSettings>(() =>
+    readStorage<StoreSettings>('kawa_settings', INITIAL_SETTINGS)
+  );
   const [cart, setCart] = useState<CartItem[]>([
     { product: INITIAL_PRODUCTS[0], qty: 2 },
     { product: INITIAL_PRODUCTS[1], qty: 1 },
     { product: INITIAL_PRODUCTS[2], qty: 1 },
   ]);
   const [selectedReceipt, setSelectedReceipt] = useState<TransactionRecord>(
-    INITIAL_TRANSACTIONS[0]
+    () => transactions[0] || INITIAL_TRANSACTIONS[0]
   );
   const [lowStockOpen, setLowStockOpen] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMsg(msg);
+  };
+
+  useEffect(() => {
+    if (!toastMsg) return;
+    const timer = window.setTimeout(() => setToastMsg(null), 2600);
+    return () => window.clearTimeout(timer);
+  }, [toastMsg]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('kawa_screen', JSON.stringify(screen));
+      localStorage.setItem('kawa_session', JSON.stringify(session));
+      localStorage.setItem('kawa_products', JSON.stringify(products));
+      localStorage.setItem('kawa_transactions', JSON.stringify(transactions));
+      localStorage.setItem('kawa_settings', JSON.stringify(settings));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [screen, session, products, transactions, settings]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -54,10 +95,8 @@ export function App() {
 
   const handleLogin = (newSession: StaffSession) => {
     setSession(newSession);
-    setScreen('loading');
-    setTimeout(() => {
-      setScreen('dashboard');
-    }, 650);
+    setScreen('dashboard');
+    showToast(`Shift dibuka! Selamat bertugas, ${newSession.staffName}.`);
   };
 
   const handleAddToCart = (product: Product) => {
@@ -134,8 +173,10 @@ export function App() {
     setSelectedReceipt(newTx);
     if (!hold) {
       setScreen('struk');
+      showToast(`Pembayaran ${receiptNo} berhasil!`);
     } else {
       setScreen('riwayat');
+      showToast(`Pesanan ${receiptNo} ditahan (Hold).`);
     }
   };
 
@@ -143,31 +184,37 @@ export function App() {
     setProducts((prev) =>
       prev.map((p) => (p.id === productId ? { ...p, stock: newStock } : p))
     );
+    showToast('Stok barang berhasil diperbarui.');
   };
 
   const handleQuickRestock = (productId: string, amount: number) => {
     setProducts((prev) =>
       prev.map((p) => (p.id === productId ? { ...p, stock: p.stock + amount } : p))
     );
+    showToast(`Purchase Order (+${amount}) berhasil dicatat.`);
   };
 
   const handleAddProduct = (product: Omit<Product, 'id'>) => {
     setProducts((prev) => [{ ...product, id: `p-${Date.now()}` }, ...prev]);
+    showToast(`Barang "${product.name}" ditambahkan.`);
   };
 
   if (screen === 'login') {
     return <LoginStaffScreen onLogin={handleLogin} />;
   }
 
-  if (screen === 'loading') {
-    return <LoadingScreen message="Selamat Datang..." />;
-  }
-
   return (
-    <div className="min-h-screen flex bg-[#eeeeee]">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-[#eeeeee] overflow-x-hidden">
       <Sidebar activeScreen={screen} onNavigate={setScreen} />
 
-      <main className="flex-1 min-w-0 flex flex-col">
+      <main className="flex-1 min-w-0 flex flex-col pb-20 lg:pb-0">
+        {toastMsg && (
+          <div className="fixed top-4 right-4 z-50 bg-[#166534] text-white px-4 py-3 rounded-xl shadow-lg font-bold text-sm flex items-center gap-2 border border-[#86efac]/40">
+            <span>✓</span>
+            <span>{toastMsg}</span>
+          </div>
+        )}
+
         {screen === 'dashboard' && (
           <DashboardScreen
             session={session}
