@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BarChart3, CreditCard, Store, Users } from 'lucide-react';
 import { formatRp } from '../data/mockData';
 import type {
   PaymentChannelConfig,
@@ -126,24 +127,28 @@ export function AdminScreen({
       {/* Tabs */}
       <div className="flex flex-wrap gap-2">
         {[
-          { id: 'ringkasan' as const, label: '📊 Ringkasan Eksekutif' },
-          { id: 'pengguna' as const, label: '👥 Manajemen Pengguna & Role' },
-          { id: 'pembayaran' as const, label: '💳 Pengaturan Pembayaran & Bank' },
-          { id: 'toko' as const, label: '🏪 Pengaturan Toko & Struk' },
-        ].map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setTab(t.id)}
-            className={`min-h-[44px] px-4 rounded-xl font-bold text-[13px] border transition-colors cursor-pointer ${
-              tab === t.id
-                ? 'bg-[#166534] border-[#166534] text-white'
-                : 'bg-white border-[#cbd5e1] text-[#334155] hover:bg-slate-50'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
+          { id: 'ringkasan' as const, label: 'Ringkasan Eksekutif', icon: BarChart3 },
+          { id: 'pengguna' as const, label: 'Manajemen Pengguna & Role', icon: Users },
+          { id: 'pembayaran' as const, label: 'Pengaturan Pembayaran & Bank', icon: CreditCard },
+          { id: 'toko' as const, label: 'Pengaturan Toko & Struk', icon: Store },
+        ].map((t) => {
+          const Icon = t.icon;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id)}
+              className={`min-h-[44px] px-4 rounded-xl font-bold text-[13px] border inline-flex items-center gap-2 transition-colors cursor-pointer ${
+                tab === t.id
+                  ? 'bg-[#279141] border-[#279141] text-white'
+                  : 'bg-white border-[#cbd5e1] text-[#334155] hover:bg-slate-50'
+              }`}
+            >
+              <Icon className="w-4 h-4 shrink-0" />
+              <span>{t.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Tab 1: Ringkasan Eksekutif */}

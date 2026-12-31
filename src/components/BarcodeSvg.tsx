@@ -14,61 +14,61 @@ interface BarcodeSvgProps {
 
 export function BarcodeSvg({
   value,
-  height = 42,
-  width = 1.6,
+  height = 44,
+  width = 2,
   displayValue = true,
   fontSize = 12,
-  margin = 4,
+  margin = 12,
   className = '',
 }: BarcodeSvgProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const safeValue = (value || '2000000000005').trim();
+  const barWidth = Math.max(2, width);
+  const quietMargin = Math.max(12, margin);
 
   useEffect(() => {
     const el = svgRef.current;
     if (!el) return;
 
     const format = detectBarcodeFormat(safeValue);
+    const options = {
+      width: barWidth,
+      height,
+      displayValue,
+      fontSize,
+      margin: quietMargin,
+      font: 'JetBrains Mono, monospace',
+      textMargin: 2,
+      background: '#FFFFFF',
+      lineColor: '#000000',
+    };
+
     try {
       JsBarcode(el, safeValue, {
+        ...options,
         format,
-        width,
-        height,
-        displayValue,
-        fontSize,
-        margin,
-        font: 'JetBrains Mono, monospace',
-        textMargin: 2,
-        background: '#ffffff',
-        lineColor: '#0f172a',
       });
     } catch {
       try {
         JsBarcode(el, safeValue, {
+          ...options,
           format: 'CODE128',
-          width,
-          height,
-          displayValue,
-          fontSize,
-          margin,
-          font: 'JetBrains Mono, monospace',
-          textMargin: 2,
-          background: '#ffffff',
-          lineColor: '#0f172a',
         });
       } catch {
         // Ignore unrenderable string
       }
     }
-  }, [safeValue, height, width, displayValue, fontSize, margin]);
+  }, [safeValue, height, barWidth, displayValue, fontSize, quietMargin]);
 
   return (
-    <svg
-      ref={svgRef}
-      role="img"
-      aria-label={`Barcode ${safeValue}`}
-      className={`max-w-full h-auto block ${className}`}
-    />
+    <div className={`w-full flex justify-center bg-white ${className}`}>
+      <svg
+        ref={svgRef}
+        role="img"
+        aria-label={`Barcode ${safeValue}`}
+        className="max-w-full h-auto block"
+      />
+    </div>
   );
 }
 

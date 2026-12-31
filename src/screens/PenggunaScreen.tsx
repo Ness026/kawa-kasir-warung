@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Download, Printer, Search } from 'lucide-react';
 import { formatRp } from '../data/mockData';
 import type {
   CartItem,
@@ -91,8 +92,8 @@ export function PenggunaScreen({
 
   return (
     <div className="flex-1 min-h-screen bg-[#eeeeee] p-4 sm:p-7 space-y-6">
-      {/* PWA Install Banner */}
-      <div className="rounded-2xl bg-gradient-to-r from-[#14532d] to-[#166534] text-white p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+      {/* PWA Install Banner — Solid KAWA #166534 matching Figma */}
+      <div className="rounded-2xl bg-[#166534] text-white p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
         <div className="min-w-0">
           <h1 className="text-[22px] sm:text-[26px] font-bold leading-snug break-words">
             Portal Pelanggan — {settings.storeName}
@@ -104,9 +105,10 @@ export function PenggunaScreen({
         <button
           type="button"
           onClick={onOpenPwaInstall}
-          className="min-h-[44px] px-4 rounded-xl bg-white text-[#166534] hover:bg-[#f0fdf4] font-bold text-[13px] cursor-pointer shrink-0"
+          className="min-h-[44px] px-4 rounded-xl bg-white text-[#166534] hover:bg-[#f0fdf4] font-bold text-[13px] inline-flex items-center gap-2 cursor-pointer shrink-0"
         >
-          📲 Pasang Shortcut KAWA
+          <Download className="w-4 h-4 shrink-0" />
+          <span>Pasang Shortcut KAWA</span>
         </button>
       </div>
 
@@ -131,9 +133,10 @@ export function PenggunaScreen({
           />
           <button
             type="submit"
-            className="min-h-[46px] px-6 rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-[14px] cursor-pointer shrink-0"
+            className="min-h-[46px] px-6 rounded-xl bg-[#279141] hover:bg-[#166534] text-white font-bold text-[14px] inline-flex items-center justify-center gap-2 cursor-pointer shrink-0"
           >
-            🔍 Cek Struk
+            <Search className="w-4 h-4 shrink-0" />
+            <span>Cek Struk</span>
           </button>
         </form>
 
@@ -157,9 +160,10 @@ export function PenggunaScreen({
             <button
               type="button"
               onClick={() => onViewReceipt(foundTx)}
-              className="min-h-[44px] px-4 rounded-xl bg-[#166534] text-white font-bold text-[13px] cursor-pointer"
+              className="min-h-[44px] px-4 rounded-xl bg-[#279141] text-white font-bold text-[13px] inline-flex items-center gap-2 cursor-pointer"
             >
-              🖨️ Lihat &amp; Unduh Struk
+              <Printer className="w-4 h-4 shrink-0" />
+              <span>Lihat &amp; Unduh Struk</span>
             </button>
           </div>
         )}

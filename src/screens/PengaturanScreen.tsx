@@ -207,9 +207,9 @@ export function PengaturanScreen({
                 <button
                   type="button"
                   onClick={onOpenPwaInstall}
-                  className="w-full min-h-[46px] rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-[14px] transition-colors cursor-pointer"
+                  className="w-full min-h-[46px] rounded-xl bg-[#279141] hover:bg-[#166534] text-white font-bold text-[14px] transition-colors cursor-pointer"
                 >
-                  📲 Pasang Aplikasi / Buat Shortcut
+                  Pasang Aplikasi / Buat Shortcut
                 </button>
               </div>
             </div>

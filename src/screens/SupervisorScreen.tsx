@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Check, Clock, ScrollText, ShieldCheck, X } from 'lucide-react';
 import { formatRp } from '../data/mockData';
 import type {
   ApprovalRequest,
@@ -52,23 +53,27 @@ export function SupervisorScreen({
       {/* Tabs */}
       <div className="flex flex-wrap gap-2">
         {[
-          { id: 'approval' as const, label: `🛡️ Antrean Persetujuan (${pendingCount})` },
-          { id: 'shift' as const, label: '👤 Monitoring Shift & Performa' },
-          { id: 'audit' as const, label: '📜 Audit Log Aktivitas' },
-        ].map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setTab(t.id)}
-            className={`min-h-[44px] px-4 rounded-xl font-bold text-[13px] border cursor-pointer ${
-              tab === t.id
-                ? 'bg-[#166534] border-[#166534] text-white'
-                : 'bg-white border-[#cbd5e1] text-[#334155]'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
+          { id: 'approval' as const, label: `Antrean Persetujuan (${pendingCount})`, icon: ShieldCheck },
+          { id: 'shift' as const, label: 'Monitoring Shift & Performa', icon: Clock },
+          { id: 'audit' as const, label: 'Audit Log Aktivitas', icon: ScrollText },
+        ].map((t) => {
+          const Icon = t.icon;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id)}
+              className={`min-h-[44px] px-4 rounded-xl font-bold text-[13px] border inline-flex items-center gap-2 cursor-pointer ${
+                tab === t.id
+                  ? 'bg-[#279141] border-[#279141] text-white'
+                  : 'bg-white border-[#cbd5e1] text-[#334155]'
+              }`}
+            >
+              <Icon className="w-4 h-4 shrink-0" />
+              <span>{t.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Tab 1: Approval Queue */}
@@ -132,9 +137,10 @@ export function SupervisorScreen({
                         decisionReasons[apr.id] || 'Disetujui Supervisor'
                       )
                     }
-                    className="min-h-[44px] px-5 rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-sm cursor-pointer"
+                    className="min-h-[44px] px-5 rounded-xl bg-[#279141] hover:bg-[#166534] text-white font-bold text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    ✓ Setujui
+                    <Check className="w-4 h-4" />
+                    <span>Setujui</span>
                   </button>
                   <button
                     type="button"
@@ -145,9 +151,10 @@ export function SupervisorScreen({
                         decisionReasons[apr.id] || 'Ditolak oleh Supervisor'
                       )
                     }
-                    className="min-h-[44px] px-5 rounded-xl bg-[#fef2f2] hover:bg-[#fee2e2] border border-[#fecaca] text-[#b91c1c] font-bold text-sm cursor-pointer"
+                    className="min-h-[44px] px-5 rounded-xl bg-[#fef2f2] hover:bg-[#fee2e2] border border-[#fecaca] text-[#b91c1c] font-bold text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    ✕ Tolak
+                    <X className="w-4 h-4" />
+                    <span>Tolak</span>
                   </button>
                 </div>
               ) : (

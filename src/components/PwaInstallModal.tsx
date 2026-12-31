@@ -1,3 +1,5 @@
+import { Download } from 'lucide-react';
+
 interface PwaInstallModalProps {
   isOpen: boolean;
   canPromptInstall: boolean;
@@ -40,9 +42,10 @@ export function PwaInstallModal({
           <button
             type="button"
             onClick={onPromptInstall}
-            className="w-full min-h-[48px] rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-[15px] cursor-pointer"
+            className="w-full min-h-[48px] rounded-xl bg-[#279141] hover:bg-[#166534] text-white font-bold text-[15px] inline-flex items-center justify-center gap-2 cursor-pointer"
           >
-            📲 Pasang KAWA Sekarang (Browser Mendukung)
+            <Download className="w-4 h-4 shrink-0" />
+            <span>Pasang KAWA Sekarang (Browser Mendukung)</span>
           </button>
         )}
 

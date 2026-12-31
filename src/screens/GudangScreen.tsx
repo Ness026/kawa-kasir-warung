@@ -1,4 +1,12 @@
 import { useMemo, useState } from 'react';
+import {
+  ArrowDownToLine,
+  ClipboardCheck,
+  History,
+  ScanBarcode,
+  Send,
+  Tag,
+} from 'lucide-react';
 import { BarcodeSvg } from '../components/BarcodeSvg';
 import { formatRp } from '../data/mockData';
 import type { Product, StaffSession, StockMutation } from '../types';
@@ -109,17 +117,19 @@ export function GudangScreen({
             <button
               type="button"
               onClick={() => onOpenPrintLabels(null)}
-              className="min-h-[46px] px-4 rounded-xl bg-white border border-[#166534] text-[#166534] font-bold text-[13px] cursor-pointer"
+              className="min-h-[46px] px-4 rounded-xl bg-white border border-[#166534] text-[#166534] font-bold text-[13px] inline-flex items-center gap-2 cursor-pointer"
             >
-              🏷️ Cetak Label Gudang
+              <Tag className="w-4 h-4 shrink-0" />
+              <span>Cetak Label Gudang</span>
             </button>
           )}
           <button
             type="button"
             onClick={onOpenScanner}
-            className="min-h-[46px] px-5 rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-[14px] cursor-pointer"
+            className="min-h-[46px] px-5 rounded-xl bg-[#279141] hover:bg-[#166534] text-white font-bold text-[14px] inline-flex items-center gap-2 cursor-pointer"
           >
-            📷 Scan Barcode Gudang (F2)
+            <ScanBarcode className="w-4 h-4 shrink-0" />
+            <span>Scan Barcode Gudang (F2)</span>
           </button>
         </div>
       </div>
@@ -155,23 +165,27 @@ export function GudangScreen({
       {/* Tabs */}
       <div className="flex flex-wrap gap-2">
         {[
-          { id: 'masuk' as const, label: '📥 Barang Masuk / Ajukan PO' },
-          { id: 'opname' as const, label: '📋 Stok Opname' },
-          { id: 'mutasi' as const, label: '🔄 Riwayat Mutasi Stok' },
-        ].map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setTab(t.id)}
-            className={`min-h-[44px] px-4 rounded-xl font-bold text-[13px] border cursor-pointer ${
-              tab === t.id
-                ? 'bg-[#166534] border-[#166534] text-white'
-                : 'bg-white border-[#cbd5e1] text-[#334155]'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
+          { id: 'masuk' as const, label: 'Barang Masuk / Ajukan PO', icon: ArrowDownToLine },
+          { id: 'opname' as const, label: 'Stok Opname', icon: ClipboardCheck },
+          { id: 'mutasi' as const, label: 'Riwayat Mutasi Stok', icon: History },
+        ].map((t) => {
+          const Icon = t.icon;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id)}
+              className={`min-h-[44px] px-4 rounded-xl font-bold text-[13px] border inline-flex items-center gap-2 cursor-pointer ${
+                tab === t.id
+                  ? 'bg-[#279141] border-[#279141] text-white'
+                  : 'bg-white border-[#cbd5e1] text-[#334155]'
+              }`}
+            >
+              <Icon className="w-4 h-4 shrink-0" />
+              <span>{t.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Tab 1: Barang Masuk / PO */}
@@ -262,9 +276,10 @@ export function GudangScreen({
               onClick={() =>
                 onSubmitPo(selectedProdId, Number(inQty) || 10, supplier.trim() || 'Supplier')
               }
-              className="min-h-[46px] px-5 rounded-xl bg-[#f0fdf4] hover:bg-[#dcfce7] border border-[#86efac] text-[#166534] font-bold text-sm cursor-pointer"
+              className="min-h-[46px] px-5 rounded-xl bg-[#f0fdf4] hover:bg-[#dcfce7] border border-[#86efac] text-[#166534] font-bold text-sm inline-flex items-center gap-2 cursor-pointer"
             >
-              📤 Ajukan PO Restock ke Supervisor
+              <Send className="w-4 h-4 shrink-0" />
+              <span>Ajukan PO Restock ke Supervisor</span>
             </button>
           </div>
 

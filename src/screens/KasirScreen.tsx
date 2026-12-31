@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { CreditCard, Pause, ScanBarcode, Search, ShoppingCart } from 'lucide-react';
 import { formatRp } from '../data/mockData';
 import type { CartItem, Product } from '../types';
 
@@ -275,9 +276,10 @@ export function KasirScreen({
               setMobileCartOpen(false);
               onOpenPayment(checkoutMeta);
             }}
-            className="w-full min-h-[48px] rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-[14px] transition-colors cursor-pointer disabled:opacity-40"
+            className="w-full min-h-[48px] rounded-xl bg-[#279141] hover:bg-[#166534] text-white font-bold text-[14px] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-40"
           >
-            💳 Bayar QRIS / Bank / Tunai (F4) →
+            <CreditCard className="w-4 h-4 shrink-0" />
+            <span>Bayar &amp; Cetak Struk (F4) →</span>
           </button>
           <button
             type="button"
@@ -286,9 +288,10 @@ export function KasirScreen({
               setMobileCartOpen(false);
               onHoldOrder(checkoutMeta);
             }}
-            className="w-full min-h-[44px] rounded-xl bg-[#f8fafc] hover:bg-slate-100 border border-[#cbd5e1] text-[#334155] font-bold text-[13px] transition-colors cursor-pointer disabled:opacity-40"
+            className="w-full min-h-[44px] rounded-xl bg-[#f8fafc] hover:bg-slate-100 border border-[#cbd5e1] text-[#334155] font-bold text-[13px] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-40"
           >
-            ⏸ Tahan Pesanan (Hold Order)
+            <Pause className="w-4 h-4 shrink-0" />
+            <span>Tahan Pesanan (Hold Order)</span>
           </button>
         </div>
       </div>
@@ -311,15 +314,16 @@ export function KasirScreen({
           <button
             type="button"
             onClick={onOpenScanner}
-            className="min-h-[46px] px-4 sm:px-5 rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-[13px] sm:text-[14px] cursor-pointer shadow-sm"
+            className="min-h-[46px] px-4 sm:px-5 rounded-xl bg-[#279141] hover:bg-[#166534] text-white font-bold text-[13px] sm:text-[14px] inline-flex items-center gap-2 cursor-pointer shadow-sm"
           >
-            📷 Scan Barcode (F2)
+            <ScanBarcode className="w-4 h-4 shrink-0" />
+            <span>Scan Barcode (F2)</span>
           </button>
         </div>
 
         {/* Search Input */}
         <div className="min-h-[48px] bg-white rounded-xl border border-[#cbd5e1] px-4 flex items-center gap-3 mb-4 shadow-2xs focus-within:border-[#279141] focus-within:ring-2 focus-within:ring-[#279141]/20">
-          <span className="text-[#64748b] text-lg pointer-events-none">🔍</span>
+          <Search className="w-4 h-4 text-[#64748b] shrink-0 pointer-events-none" />
           <input
             ref={searchInputRef}
             type="text"
@@ -448,7 +452,10 @@ export function KasirScreen({
           onClick={() => setMobileCartOpen(true)}
           className="pointer-events-auto w-full min-h-[50px] rounded-2xl bg-[#166534] text-white px-4 py-3 shadow-lg flex items-center justify-between font-bold text-[14px] cursor-pointer"
         >
-          <span>🛒 Keranjang ({totalItems} Item)</span>
+          <span className="inline-flex items-center gap-2">
+            <ShoppingCart className="w-4 h-4" />
+            <span>Keranjang ({totalItems} Item)</span>
+          </span>
           <span className="font-mono-num">{formatRp(total)} ▸</span>
         </button>
       </div>

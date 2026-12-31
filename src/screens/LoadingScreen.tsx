@@ -15,7 +15,9 @@ export function LoadingScreen({
   return (
     <div className="min-h-screen w-full bg-[#166534] flex flex-col items-center justify-center text-white select-none p-6">
       <div className="flex items-center gap-4 mb-6">
-        <KawaLogo size={64} className="border border-white/20" />
+        <div className="w-16 h-16 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center">
+          <KawaLogo size={48} />
+        </div>
         <div>
           <span className="font-bold text-4xl tracking-tight block leading-none">KAWA</span>
           <span className="text-xs font-bold text-[#86efac] tracking-widest">

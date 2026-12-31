@@ -1,5 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
+  Download,
+  Pencil,
+  Plus,
+  ScanBarcode,
+  Search,
+  Sparkles,
+  Tag,
+} from 'lucide-react';
+import {
   BarcodeSvg,
   downloadSvgElementAsPng,
   downloadSvgElementAsSvg,
@@ -228,16 +238,18 @@ export function StokBarangScreen({
           <button
             type="button"
             onClick={() => onOpenPrintLabels(null)}
-            className="min-h-[44px] px-4 rounded-xl bg-white border border-[#166534] text-[#166534] font-bold text-[13px] sm:text-[14px] hover:bg-[#f0fdf4] cursor-pointer"
+            className="min-h-[44px] px-4 rounded-xl bg-white border border-[#166534] text-[#166534] font-bold text-[13px] sm:text-[14px] hover:bg-[#f0fdf4] inline-flex items-center gap-2 cursor-pointer"
           >
-            🏷️ Cetak Label Massal
+            <Tag className="w-4 h-4 shrink-0" />
+            <span>Cetak Label Massal</span>
           </button>
           <button
             type="button"
             onClick={openAddModal}
-            className="min-h-[44px] px-4 sm:px-5 rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-[13px] sm:text-[14px] cursor-pointer"
+            className="min-h-[44px] px-4 sm:px-5 rounded-xl bg-[#279141] hover:bg-[#166534] text-white font-bold text-[13px] sm:text-[14px] inline-flex items-center gap-2 cursor-pointer"
           >
-            + Tambah Barang
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>Tambah Barang</span>
           </button>
         </div>
       </div>
@@ -245,7 +257,7 @@ export function StokBarangScreen({
       {/* Search & Filter */}
       <div className="flex flex-wrap items-center gap-3 mb-6">
         <div className="flex-1 min-w-[260px] min-h-[48px] bg-white rounded-xl border border-[#cbd5e1] px-4 flex items-center gap-3 focus-within:border-[#279141]">
-          <span className="text-[#64748b] pointer-events-none">🔍</span>
+          <Search className="w-4 h-4 text-[#64748b] shrink-0 pointer-events-none" />
           <input
             type="text"
             value={search}
@@ -263,7 +275,7 @@ export function StokBarangScreen({
                 key={f}
                 type="button"
                 onClick={() => setFilter(f)}
-                className={`min-h-[44px] px-4 rounded-xl font-bold text-[13px] border transition-colors cursor-pointer ${
+                className={`min-h-[44px] px-4 rounded-xl font-bold text-[13px] border inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                   active
                     ? f === 'Stok Menipis'
                       ? 'bg-[#ea580c] border-[#ea580c] text-white'
@@ -271,7 +283,8 @@ export function StokBarangScreen({
                     : 'bg-white border-[#cbd5e1] text-[#475569] hover:bg-slate-50'
                 }`}
               >
-                {f === 'Stok Menipis' ? '⚠️ Stok Menipis' : f}
+                {f === 'Stok Menipis' && <AlertTriangle className="w-3.5 h-3.5 shrink-0" />}
+                <span>{f}</span>
               </button>
             );
           })}
@@ -303,9 +316,10 @@ export function StokBarangScreen({
                   <button
                     type="button"
                     onClick={() => openEditModal(item)}
-                    className="text-[12px] font-bold text-[#166534] hover:underline px-2 py-1 cursor-pointer"
+                    className="text-[12px] font-bold text-[#166534] hover:underline px-2 py-1 inline-flex items-center gap-1 cursor-pointer"
                   >
-                    ✏️ Edit
+                    <Pencil className="w-3.5 h-3.5" />
+                    <span>Edit</span>
                   </button>
                 </div>
 
@@ -362,9 +376,10 @@ export function StokBarangScreen({
                   <button
                     type="button"
                     onClick={() => onOpenPrintLabels(item.id)}
-                    className="min-h-[42px] px-2.5 rounded-xl bg-[#f0fdf4] hover:bg-[#dcfce7] border border-[#86efac] text-[#166534] font-bold text-[12px] whitespace-normal transition-colors cursor-pointer"
+                    className="min-h-[42px] px-2.5 rounded-xl bg-[#f0fdf4] hover:bg-[#dcfce7] border border-[#86efac] text-[#166534] font-bold text-[12px] inline-flex items-center justify-center gap-1.5 whitespace-normal transition-colors cursor-pointer"
                   >
-                    🏷️ Label
+                    <Tag className="w-3.5 h-3.5 shrink-0" />
+                    <span>Label</span>
                   </button>
                 </div>
               </div>
@@ -417,16 +432,18 @@ export function StokBarangScreen({
               <button
                 type="button"
                 onClick={() => handleDownloadDetail('svg')}
-                className="min-h-[44px] rounded-xl bg-[#f8fafc] hover:bg-slate-100 border border-[#cbd5e1] text-[#334155] font-bold text-xs cursor-pointer"
+                className="min-h-[44px] rounded-xl bg-[#f8fafc] hover:bg-slate-100 border border-[#cbd5e1] text-[#334155] font-bold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                ⬇ Unduh SVG Barcode
+                <Download className="w-3.5 h-3.5" />
+                <span>Unduh SVG</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleDownloadDetail('png')}
-                className="min-h-[44px] rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-xs cursor-pointer"
+                className="min-h-[44px] rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                ⬇ Unduh PNG Barcode
+                <Download className="w-3.5 h-3.5" />
+                <span>Unduh PNG</span>
               </button>
             </div>
 
@@ -437,9 +454,10 @@ export function StokBarangScreen({
                 setDetailBarcodeProduct(null);
                 onOpenPrintLabels(id);
               }}
-              className="w-full min-h-[44px] rounded-xl bg-[#f0fdf4] border border-[#86efac] text-[#166534] font-bold text-sm cursor-pointer"
+              className="w-full min-h-[44px] rounded-xl bg-[#f0fdf4] border border-[#86efac] text-[#166534] font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
             >
-              🏷️ Cetak Label Rak / Stiker Produk Ini
+              <Tag className="w-4 h-4" />
+              <span>Cetak Label Rak / Stiker Produk Ini</span>
             </button>
           </div>
         </div>
@@ -548,16 +566,18 @@ export function StokBarangScreen({
                 <button
                   type="button"
                   onClick={handleScanFactoryBarcode}
-                  className="min-h-[42px] px-3 rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-xs cursor-pointer"
+                  className="min-h-[42px] px-3 rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  📷 Scan Barcode Pabrik
+                  <ScanBarcode className="w-4 h-4 shrink-0" />
+                  <span>Scan Barcode Pabrik</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleGenerateBarcode}
-                  className="min-h-[42px] px-3 rounded-xl bg-[#f0fdf4] hover:bg-[#dcfce7] border border-[#86efac] text-[#166534] font-bold text-xs cursor-pointer"
+                  className="min-h-[42px] px-3 rounded-xl bg-[#f0fdf4] hover:bg-[#dcfce7] border border-[#86efac] text-[#166534] font-bold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  ⚡ Generate Otomatis (200...)
+                  <Sparkles className="w-4 h-4 shrink-0" />
+                  <span>Generate Otomatis (200...)</span>
                 </button>
               </div>
               {formBarcode.trim() && (

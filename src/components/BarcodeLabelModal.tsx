@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Grid, Printer, StickyNote, Tag } from 'lucide-react';
 import { BarcodeSvg } from './BarcodeSvg';
 import { formatRp } from '../data/mockData';
 import type { Product } from '../types';
@@ -205,34 +206,43 @@ export function BarcodeLabelModal({
               {[
                 {
                   id: 'shelf' as const,
-                  title: '🏷️ Label Harga Rak',
+                  title: 'Label Harga Rak',
                   sub: 'Gaya Alfamart / Indomaret',
+                  icon: Tag,
                 },
                 {
                   id: 'thermal' as const,
-                  title: '🧻 Stiker Thermal',
+                  title: 'Stiker Thermal',
                   sub: '40×30mm / 58mm',
+                  icon: StickyNote,
                 },
                 {
                   id: 'a4' as const,
-                  title: '📄 Lembar Grid A4',
+                  title: 'Lembar Grid A4',
                   sub: '3 Kolom Printer Biasa',
+                  icon: Grid,
                 },
-              ].map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setLayout(opt.id)}
-                  className={`min-h-[56px] rounded-xl border-2 p-2.5 text-left cursor-pointer transition-colors ${
-                    layout === opt.id
-                      ? 'border-[#166534] bg-[#f0fdf4] text-[#166534]'
-                      : 'border-[#e2e8f0] bg-white text-[#334155]'
-                  }`}
-                >
-                  <div className="font-bold text-[13px]">{opt.title}</div>
-                  <div className="text-[11px] opacity-80">{opt.sub}</div>
-                </button>
-              ))}
+              ].map((opt) => {
+                const Icon = opt.icon;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setLayout(opt.id)}
+                    className={`min-h-[56px] rounded-xl border-2 p-2.5 text-left cursor-pointer transition-colors ${
+                      layout === opt.id
+                        ? 'border-[#166534] bg-[#f0fdf4] text-[#166534]'
+                        : 'border-[#e2e8f0] bg-white text-[#334155]'
+                    }`}
+                  >
+                    <div className="font-bold text-[13px] inline-flex items-center gap-1.5">
+                      <Icon className="w-3.5 h-3.5 shrink-0" />
+                      <span>{opt.title}</span>
+                    </div>
+                    <div className="text-[11px] opacity-80">{opt.sub}</div>
+                  </button>
+                );
+              })}
             </div>
 
             {/* Printable Area */}
@@ -346,9 +356,10 @@ export function BarcodeLabelModal({
               type="button"
               disabled={expandedLabels.length === 0}
               onClick={handlePrintLabels}
-              className="w-full min-h-[48px] rounded-xl bg-[#166534] hover:bg-[#15803d] disabled:bg-[#94a3b8] text-white font-bold text-[15px] cursor-pointer"
+              className="w-full min-h-[48px] rounded-xl bg-[#279141] hover:bg-[#166534] disabled:bg-[#94a3b8] text-white font-bold text-[15px] inline-flex items-center justify-center gap-2 cursor-pointer"
             >
-              🖨️ Cetak {expandedLabels.length} Label Sekarang
+              <Printer className="w-4 h-4 shrink-0" />
+              <span>Cetak {expandedLabels.length} Label Sekarang</span>
             </button>
           </div>
         </div>

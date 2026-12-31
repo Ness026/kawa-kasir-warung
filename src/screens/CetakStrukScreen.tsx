@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Copy, MessageCircle, Printer } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { KawaLogo } from '../components/KawaLogo';
 import { formatRp } from '../data/mockData';
@@ -249,8 +250,8 @@ export function CetakStrukScreen({
           {/* Printer Status Card */}
           <div className="rounded-xl border border-[#e2e8f0] bg-[#f8fafc] p-4 flex flex-wrap items-center justify-between gap-3 mb-6">
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-11 h-11 rounded-xl bg-[#dcfce7] flex items-center justify-center text-xl shrink-0">
-                🖨️
+              <div className="w-11 h-11 rounded-xl bg-[#dcfce7] text-[#166534] flex items-center justify-center shrink-0">
+                <Printer className="w-5 h-5" />
               </div>
               <div className="min-w-0">
                 <div className="font-bold text-[15px] text-[#0f172a] break-words">
@@ -356,25 +357,28 @@ export function CetakStrukScreen({
                 window.setTimeout(cleanup, 1500);
                 showToast(`Perintah cetak (${paperSize}) dikirim ke ${settings.printerName}`);
               }}
-              className="w-full min-h-[48px] rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-[15px] transition-colors cursor-pointer"
+              className="w-full min-h-[48px] rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-[15px] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
-              🖨️ Cetak Struk Sekarang ({paperSize})
+              <Printer className="w-4 h-4 shrink-0" />
+              <span>Cetak Struk Sekarang ({paperSize})</span>
             </button>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={handleWhatsApp}
-                className="min-h-[44px] rounded-xl bg-[#f0fdf4] hover:bg-[#dcfce7] border border-[#86efac] text-[#166534] font-bold text-[14px] cursor-pointer"
+                className="min-h-[44px] rounded-xl bg-[#f0fdf4] hover:bg-[#dcfce7] border border-[#86efac] text-[#166534] font-bold text-[14px] inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                💬 Kirim ke WhatsApp
+                <MessageCircle className="w-4 h-4 shrink-0" />
+                <span>Kirim ke WhatsApp</span>
               </button>
               <button
                 type="button"
                 onClick={handleCopyText}
-                className="min-h-[44px] rounded-xl bg-[#f8fafc] hover:bg-slate-100 border border-[#cbd5e1] text-[#334155] font-bold text-[14px] cursor-pointer"
+                className="min-h-[44px] rounded-xl bg-[#f8fafc] hover:bg-slate-100 border border-[#cbd5e1] text-[#334155] font-bold text-[14px] inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                📋 Salin Teks / Simpan Nota
+                <Copy className="w-4 h-4 shrink-0" />
+                <span>Salin Teks / Simpan Nota</span>
               </button>
             </div>
 

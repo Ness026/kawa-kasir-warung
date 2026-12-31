@@ -369,24 +369,37 @@ export function App() {
 
   const handleBarcodeDetected = useCallback(
     (rawCode: string) => {
+      const normalized = rawCode.replace(/[\s\r\n]+/g, '').trim();
+      if (!normalized) return;
+
       if (singleScanCallbackRef.current) {
         playBeep(1120, 85);
         triggerHaptic(45);
         const cb = singleScanCallbackRef.current;
         singleScanCallbackRef.current = null;
-        cb(rawCode);
-        showToast(`Barcode "${rawCode}" berhasil dipindai ke form.`);
+        cb(normalized);
+        showToast(`Barcode "${normalized}" berhasil dipindai ke form.`);
         return;
       }
 
-      const code = rawCode.trim().toLowerCase();
+      const code = normalized.toLowerCase();
+      // Match exact barcode/SKU or EAN-13 (13 digits starting with 0) <-> UPC-A (12 digits)
+      const upcVariants = new Set<string>([code]);
+      if (/^0\d{12}$/.test(code)) {
+        upcVariants.add(code.slice(1));
+      } else if (/^\d{12}$/.test(code)) {
+        upcVariants.add(`0${code}`);
+      }
+
       const found = products.find(
-        (p) => p.barcode.toLowerCase() === code || p.sku.toLowerCase() === code
+        (p) =>
+          upcVariants.has(p.barcode.trim().toLowerCase()) ||
+          p.sku.trim().toLowerCase() === code
       );
       if (!found) {
         playBeep(360, 140);
-        setLastScanFeedback({ status: 'not_found', code: rawCode.trim(), at: Date.now() });
-        showToast(`Barcode "${rawCode}" tidak ditemukan di database produk.`, 'err');
+        setLastScanFeedback({ status: 'not_found', code: normalized, at: Date.now() });
+        showToast(`Barcode "${normalized}" tidak ditemukan di database produk.`, 'err');
         return;
       }
 
