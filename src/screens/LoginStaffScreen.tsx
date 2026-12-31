@@ -1,14 +1,19 @@
 import { useRef, useState } from 'react';
-import type { StaffRole, StaffSession } from '../types';
+import { KawaLogo } from '../components/KawaLogo';
+import type { StaffAccount, StaffRole, StaffSession } from '../types';
 
 interface LoginStaffScreenProps {
+  accounts: StaffAccount[];
   onLogin: (session: StaffSession) => void;
+  onEnterCustomerPortal: () => void;
+  onOpenPwaInstall: () => void;
 }
 
 const ROLES: { id: StaffRole; label: string }[] = [
   { id: 'Kasir Toko', label: 'Kasir Toko' },
   { id: 'Staff Gudang', label: 'Staff Gudang' },
   { id: 'Supervisor', label: 'Supervisor' },
+  { id: 'Admin', label: 'Admin' },
 ];
 
 const SHIFTS: {
@@ -34,7 +39,12 @@ function formatThousands(digitsOnly: string): string {
   return Number(clean).toLocaleString('id-ID');
 }
 
-export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
+export function LoginStaffScreen({
+  accounts,
+  onLogin,
+  onEnterCustomerPortal,
+  onOpenPwaInstall,
+}: LoginStaffScreenProps) {
   const [role, setRole] = useState<StaffRole>('Kasir Toko');
   const [shift, setShift] = useState<'Shift 1 (Pagi - Siang)' | 'Shift 2 (Siang - Malam)'>(
     'Shift 1 (Pagi - Siang)'
@@ -69,7 +79,6 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
       return;
     }
 
-    // Handle multi-digit input (e.g. mobile autofill or fast typing)
     if (digits.length > 1) {
       const next = [...pin];
       for (let i = 0; i < digits.length && index + i < 6; i++) {
@@ -77,8 +86,7 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
       }
       setPin(next);
       setErrorMsg(null);
-      const nextFocus = Math.min(5, index + digits.length);
-      focusPinBox(nextFocus);
+      focusPinBox(Math.min(5, index + digits.length));
       return;
     }
 
@@ -86,10 +94,7 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
     next[index] = digits;
     setPin(next);
     setErrorMsg(null);
-
-    if (index < 5) {
-      focusPinBox(index + 1);
-    }
+    if (index < 5) focusPinBox(index + 1);
   };
 
   const handlePinKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -106,7 +111,6 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
       }
       return;
     }
-
     if (e.key === 'ArrowLeft' && index > 0) {
       e.preventDefault();
       focusPinBox(index - 1);
@@ -120,7 +124,6 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
     e.preventDefault();
     const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
     if (!pasted) return;
-
     const next = [...pin];
     const startIdx = pasted.length === 6 ? 0 : index;
     for (let i = 0; i < pasted.length && startIdx + i < 6; i++) {
@@ -131,8 +134,18 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
     focusPinBox(Math.min(5, startIdx + pasted.length));
   };
 
-  const handleCashChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setInitialCash(formatThousands(e.target.value));
+  const handleClearPin = () => {
+    setPin(['', '', '', '', '', '']);
+    setErrorMsg(null);
+    focusPinBox(0);
+  };
+
+  const applyDemoAccount = (acc: StaffAccount) => {
+    setRole(acc.role);
+    setShift(acc.shift);
+    setStaffId(`${acc.staffId} (${acc.name})`);
+    setPin(acc.pin.split('').slice(0, 6));
+    setErrorMsg(null);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -148,15 +161,34 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
       return;
     }
 
+    const codePrefix = staffId.split('(')[0].trim();
+    const matched = accounts.find(
+      (a) =>
+        a.staffId.toLowerCase() === codePrefix.toLowerCase() ||
+        `${a.staffId} (${a.name})`.toLowerCase() === staffId.trim().toLowerCase()
+    );
+
+    if (matched) {
+      if (!matched.active) {
+        setErrorMsg(`Akun ${matched.name} sedang dinonaktifkan oleh Admin.`);
+        return;
+      }
+      if (matched.pin !== pinString) {
+        setErrorMsg(`PIN salah untuk akun ${matched.name}. (Demo PIN: ${matched.pin})`);
+        return;
+      }
+    }
+
     setErrorMsg(null);
     const numericCash = Number(initialCash.replace(/\D/g, '')) || 0;
     const matchName = staffId.match(/\(([^)]+)\)/);
     onLogin({
-      role,
+      role: matched ? matched.role : role,
       staffId: staffId.trim(),
-      staffName: matchName ? matchName[1] : staffId.trim(),
+      staffName: matched ? matched.name : matchName ? matchName[1] : staffId.trim(),
       shift,
       initialCash: numericCash,
+      openedAt: new Date().toTimeString().slice(0, 5) + ' WIB',
     });
   };
 
@@ -167,13 +199,7 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
         <div className="pointer-events-none absolute -top-12 -right-12 w-36 h-36 rounded-full bg-white/5" />
         <div className="relative z-10 flex items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-[#279141] flex items-center justify-center border border-white/15 shrink-0">
-              <img
-                src="/assets/847dbe8ab50db878.svg"
-                alt="KAWA"
-                className="w-7 h-7 object-contain"
-              />
-            </div>
+            <KawaLogo size={44} className="border border-white/15" />
             <div>
               <div className="text-[20px] font-bold leading-none">KAWA</div>
               <div className="text-[10px] font-bold text-[#86efac] tracking-wider mt-0.5">
@@ -182,13 +208,15 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 rounded-full px-3 py-1 text-[11px] font-bold text-[#e2e8f0]">
-            <span className="w-2 h-2 rounded-full bg-[#4ade80]" />
-            POSS#01
-          </span>
+          <button
+            type="button"
+            onClick={onOpenPwaInstall}
+            className="min-h-[40px] px-3 rounded-xl bg-white/15 border border-white/20 text-white font-bold text-[12px] cursor-pointer"
+          >
+            📲 Pasang App
+          </button>
         </div>
 
-        {/* Compact Shift Selector on Mobile */}
         <div className="relative z-10 grid grid-cols-2 gap-2">
           {SHIFTS.map((item) => {
             const selected = shift === item.name;
@@ -207,7 +235,7 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
                   <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80]" />
                   SHIFT AKTIF
                 </div>
-                <div className="text-[12px] font-bold truncate mt-0.5">{item.shortName}</div>
+                <div className="text-[12px] font-bold break-words mt-0.5">{item.shortName}</div>
               </button>
             );
           })}
@@ -221,13 +249,7 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
 
         <div className="relative z-10">
           <div className="flex items-center gap-4 mb-5">
-            <div className="w-14 h-14 rounded-2xl bg-[#279141] flex items-center justify-center shadow-md border border-white/15">
-              <img
-                src="/assets/847dbe8ab50db878.svg"
-                alt="KAWA"
-                className="w-10 h-10 object-contain"
-              />
-            </div>
+            <KawaLogo size={56} className="border border-white/15" />
             <div>
               <h1 className="text-[28px] font-bold leading-none tracking-tight">KAWA</h1>
               <p className="text-[12px] font-bold text-[#86efac] tracking-wider mt-1">
@@ -236,9 +258,18 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
             </div>
           </div>
 
-          <div className="inline-flex items-center gap-2.5 bg-white/10 border border-white/15 rounded-full px-4 py-1.5 text-[13px] font-bold text-[#e2e8f0] mb-10">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#4ade80]" />
-            Outlet Pusat: POSS#01
+          <div className="flex flex-wrap items-center gap-2 mb-8">
+            <span className="inline-flex items-center gap-2 bg-white/10 border border-white/15 rounded-full px-4 py-1.5 text-[13px] font-bold text-[#e2e8f0]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#4ade80]" />
+              Outlet Pusat: POSS#01
+            </span>
+            <button
+              type="button"
+              onClick={onOpenPwaInstall}
+              className="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 border border-white/20 rounded-full px-3.5 py-1.5 text-[12px] font-bold text-white cursor-pointer"
+            >
+              📲 Pasang Shortcut
+            </button>
           </div>
 
           <div className="mb-8">
@@ -287,36 +318,72 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
         </div>
 
         <div className="relative z-10 text-[13px] pt-6">
-          <span className="text-[#6ee7b7] font-medium">KAWA POS Terminal v2.4.0</span>{' '}
-          <span className="text-[#94a3b8]">• Secure Cash Register</span>
+          <span className="text-[#6ee7b7] font-medium">KAWA POS Terminal v2.5.0</span>{' '}
+          <span className="text-[#94a3b8]">• Secure Multi-Role Register</span>
         </div>
       </div>
 
       {/* Right Login Form Panel */}
-      <div className="flex-1 flex flex-col px-4 py-5 sm:px-8 sm:py-6 lg:px-12 lg:py-8">
-        {/* Top Metadata */}
-        <div className="flex items-center justify-between text-[12px] sm:text-[15px] font-bold mb-4 lg:mb-8">
-          <span className="text-[#64748b]">Jumat, 16 Oktober 2026</span>
+      <div className="flex-1 flex flex-col px-4 py-5 sm:px-8 sm:py-6 lg:px-10 lg:py-8">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] sm:text-[14px] font-bold mb-4 lg:mb-6">
+          <span className="text-[#64748b]">Kamis, 31 Desember 2026</span>
           <span className="text-[#166534]">Terminal ID: POS-JKT-04</span>
         </div>
 
-        {/* Form Card */}
         <div className="flex-1 flex items-center justify-center">
           <form
             onSubmit={handleSubmit}
-            className="w-full max-w-[660px] bg-white rounded-2xl sm:rounded-3xl border border-[#e2e8f0] shadow-sm p-5 sm:p-8 lg:p-10"
+            className="w-full max-w-[680px] bg-white rounded-2xl sm:rounded-3xl border border-[#e2e8f0] shadow-sm p-5 sm:p-8"
           >
-            <h2 className="text-[22px] sm:text-[28px] font-bold text-[#0f172a]">
-              Login Staff &amp; Kasir
-            </h2>
-            <p className="text-[13px] sm:text-[15px] text-[#64748b] mt-1 mb-6">
-              Pilih role, masukkan ID Staff dan PIN untuk otorisasi mesin kasir.
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
+              <div>
+                <h2 className="text-[22px] sm:text-[26px] font-bold text-[#0f172a]">
+                  Login Multi-Role KAWA
+                </h2>
+                <p className="text-[13px] sm:text-[14px] text-[#64748b] mt-1">
+                  Pilih role, masukkan ID Staff dan PIN 6 digit untuk otorisasi.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onEnterCustomerPortal}
+                className="min-h-[44px] px-4 rounded-xl bg-[#f0fdf4] hover:bg-[#dcfce7] border border-[#86efac] text-[#166534] font-bold text-[13px] cursor-pointer"
+              >
+                🛍️ Portal Pengguna (Publik)
+              </button>
+            </div>
+
+            {/* Demo Switch Role Cards */}
+            <div className="mb-5 rounded-2xl bg-[#f8fafc] border border-[#e2e8f0] p-3.5">
+              <div className="text-[11px] font-bold text-[#475569] uppercase tracking-wider mb-2">
+                Akun Demo Cepat (Klik untuk isi otomatis)
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {accounts
+                  .filter((a) => a.active)
+                  .slice(0, 4)
+                  .map((acc) => (
+                    <button
+                      key={acc.id}
+                      type="button"
+                      onClick={() => applyDemoAccount(acc)}
+                      className={`min-h-[40px] px-3 py-1.5 rounded-xl border text-left text-[12px] font-bold cursor-pointer transition-colors ${
+                        staffId.startsWith(acc.staffId)
+                          ? 'bg-[#166534] border-[#166534] text-white'
+                          : 'bg-white border-[#cbd5e1] text-[#334155] hover:border-[#166534]'
+                      }`}
+                    >
+                      <span>{acc.role}</span>{' '}
+                      <span className="opacity-75 font-mono-num">({acc.pin})</span>
+                    </button>
+                  ))}
+              </div>
+            </div>
 
             {errorMsg && (
               <div
                 role="alert"
-                className="mb-5 rounded-xl bg-[#fef2f2] border border-[#fecaca] px-4 py-3 text-[13px] font-bold text-[#b91c1c]"
+                className="mb-4 rounded-xl bg-[#fef2f2] border border-[#fecaca] px-4 py-3 text-[13px] font-bold text-[#b91c1c]"
               >
                 ⚠️ {errorMsg}
               </div>
@@ -327,7 +394,7 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
               <label className="block text-[12px] font-bold text-[#334155] tracking-wider uppercase mb-2">
                 PILIH ROLE / DIVISI
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {ROLES.map((r) => {
                   const active = role === r.id;
                   return (
@@ -335,7 +402,7 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
                       key={r.id}
                       type="button"
                       onClick={() => setRole(r.id)}
-                      className={`min-h-[46px] rounded-xl border px-4 flex items-center gap-2.5 font-bold text-[14px] transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#166534]/30 ${
+                      className={`min-h-[44px] rounded-xl border px-3 py-2 flex items-center gap-2 font-bold text-[13px] transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#166534]/30 ${
                         active
                           ? 'bg-[#f0fdf4] border-[#166534] text-[#166534]'
                           : 'bg-[#f8fafc] border-[#e2e8f0] text-[#64748b] hover:bg-slate-100'
@@ -346,7 +413,7 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
                           active ? 'bg-[#166534]' : 'bg-[#94a3b8]'
                         }`}
                       />
-                      <span>{r.label}</span>
+                      <span className="break-words text-left">{r.label}</span>
                     </button>
                   );
                 })}
@@ -361,7 +428,7 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
               >
                 ID STAFF / SCAN KARTU KARYAWAN
               </label>
-              <div className="min-h-[48px] h-13 rounded-xl border border-[#cbd5e1] bg-[#f8fafc] px-4 flex items-center gap-3 focus-within:border-[#166534] focus-within:ring-2 focus-within:ring-[#166534]/20 focus-within:bg-white transition-colors">
+              <div className="min-h-[48px] rounded-xl border border-[#cbd5e1] bg-[#f8fafc] px-4 flex items-center gap-3 focus-within:border-[#166534] focus-within:ring-2 focus-within:ring-[#166534]/20 focus-within:bg-white transition-colors">
                 <span className="text-[#64748b] text-lg pointer-events-none">👤</span>
                 <input
                   id="staff-id-input"
@@ -374,25 +441,31 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
                   placeholder="Contoh: KW-KSR-0891 (Rizky Pratama)"
                   className="flex-1 min-w-0 bg-transparent font-bold text-[14px] sm:text-[15px] text-[#0f172a] outline-none"
                 />
-                <span className="text-[#64748b] text-lg pointer-events-none" title="Scan Kartu">
-                  ⊞
-                </span>
               </div>
             </div>
 
             {/* Native 6-digit PIN */}
             <div className="mb-5">
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <label className="block text-[12px] font-bold text-[#334155] tracking-wider uppercase">
                   PIN OTORISASI (6 DIGIT)
                 </label>
-                <button
-                  type="button"
-                  onClick={() => setShowPin((v) => !v)}
-                  className="text-[12px] font-bold text-[#166534] hover:underline px-2 py-1 rounded-md cursor-pointer"
-                >
-                  {showPin ? 'Sembunyikan PIN' : 'Lihat PIN'}
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleClearPin}
+                    className="text-[12px] font-bold text-[#64748b] hover:text-[#b91c1c] px-2 py-1 rounded-md cursor-pointer"
+                  >
+                    Bersihkan
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowPin((v) => !v)}
+                    className="text-[12px] font-bold text-[#166534] hover:underline px-2 py-1 rounded-md cursor-pointer"
+                  >
+                    {showPin ? 'Sembunyikan PIN' : 'Lihat PIN'}
+                  </button>
+                </div>
               </div>
               <div className="grid grid-cols-6 gap-2 sm:gap-3">
                 {pin.map((digit, idx) => (
@@ -436,8 +509,8 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
               >
                 MODAL AWAL KAS DI LACI (CASH DRAWER)
               </label>
-              <div className="min-h-[48px] h-13 rounded-xl border border-[#cbd5e1] bg-white flex items-center overflow-hidden focus-within:border-[#166534] focus-within:ring-2 focus-within:ring-[#166534]/20">
-                <span className="h-full px-3.5 sm:px-4 bg-[#f1f5f9] border-r border-[#e2e8f0] flex items-center font-bold text-[#475569] text-[14px] sm:text-[15px] shrink-0">
+              <div className="min-h-[48px] rounded-xl border border-[#cbd5e1] bg-white flex items-center overflow-hidden focus-within:border-[#166534] focus-within:ring-2 focus-within:ring-[#166534]/20">
+                <span className="h-12 px-3.5 sm:px-4 bg-[#f1f5f9] border-r border-[#e2e8f0] flex items-center font-bold text-[#475569] text-[14px] shrink-0">
                   Rp
                 </span>
                 <input
@@ -445,7 +518,7 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
                   type="text"
                   inputMode="numeric"
                   value={initialCash}
-                  onChange={handleCashChange}
+                  onChange={(e) => setInitialCash(formatThousands(e.target.value))}
                   placeholder="0"
                   className="flex-1 min-w-0 px-3 sm:px-4 font-bold text-[17px] sm:text-[19px] text-[#0f172a] outline-none font-mono-num"
                 />
@@ -455,21 +528,17 @@ export function LoginStaffScreen({ onLogin }: LoginStaffScreenProps) {
               </div>
             </div>
 
-            {/* Submit Button */}
             <button
               type="submit"
               disabled={!canSubmit}
-              className="w-full min-h-[48px] h-13 rounded-xl bg-[#166534] hover:bg-[#15803d] active:bg-[#14532d] disabled:bg-[#94a3b8] disabled:cursor-not-allowed text-white font-bold text-[15px] sm:text-[16px] transition-colors cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-[#166534]/40"
+              className="w-full min-h-[48px] rounded-xl bg-[#166534] hover:bg-[#15803d] active:bg-[#14532d] disabled:bg-[#94a3b8] disabled:cursor-not-allowed text-white font-bold text-[15px] sm:text-[16px] transition-colors cursor-pointer shadow-sm focus:outline-none focus:ring-2 focus:ring-[#166534]/40"
             >
               Buka Kasir &amp; Mulai Shift ➔
             </button>
 
-            <p className="text-center text-[12px] sm:text-[13px] text-[#64748b] mt-4 flex items-center justify-center gap-2">
-              <span>🔒</span>
-              <span>
-                Sesi kasir tercatat dalam log audit shift. Pastikan fisik uang laci sesuai modal
-                awal.
-              </span>
+            <p className="text-center text-[12px] text-[#64748b] mt-4">
+              🔒 Sesi kasir tercatat dalam log audit shift. Pastikan fisik uang laci sesuai modal
+              awal.
             </p>
           </form>
         </div>

@@ -5,11 +5,13 @@ import type { TransactionRecord } from '../types';
 interface RiwayatTransaksiScreenProps {
   transactions: TransactionRecord[];
   onViewReceipt: (tx: TransactionRecord) => void;
+  onRequestVoid?: (tx: TransactionRecord) => void;
 }
 
 export function RiwayatTransaksiScreen({
   transactions,
   onViewReceipt,
+  onRequestVoid,
 }: RiwayatTransaksiScreenProps) {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('Semua Status');
@@ -74,7 +76,8 @@ export function RiwayatTransaksiScreen({
           <option value="Semua Status">Semua Status</option>
           <option value="LUNAS">LUNAS</option>
           <option value="HOLD">HOLD</option>
-          <option value="BATAL">BATAL</option>
+          <option value="VOID">VOID</option>
+          <option value="REFUND">REFUND</option>
         </select>
 
         <select
@@ -86,7 +89,7 @@ export function RiwayatTransaksiScreen({
           <option value="Tunai">Tunai</option>
           <option value="QRIS">QRIS</option>
           <option value="Bank">Bank</option>
-          <option value="Wallet">Wallet</option>
+          <option value="E-Wallet">E-Wallet</option>
         </select>
 
         <button
@@ -232,13 +235,24 @@ export function RiwayatTransaksiScreen({
                     </span>
                   </td>
                   <td className="py-4 px-5 text-right whitespace-nowrap">
-                    <button
-                      type="button"
-                      onClick={() => onViewReceipt(tx)}
-                      className="px-3.5 py-1.5 rounded-lg bg-[#f0fdf4] hover:bg-[#dcfce7] border border-[#bbf7d0] text-[#166534] font-bold text-[12px] whitespace-nowrap cursor-pointer"
-                    >
-                      Cetak Struk
-                    </button>
+                    <div className="inline-flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onViewReceipt(tx)}
+                        className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[#f0fdf4] hover:bg-[#dcfce7] border border-[#bbf7d0] text-[#166534] font-bold text-[12px] cursor-pointer"
+                      >
+                        Cetak Struk
+                      </button>
+                      {onRequestVoid && tx.status !== 'VOID' && (
+                        <button
+                          type="button"
+                          onClick={() => onRequestVoid(tx)}
+                          className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[#fef2f2] hover:bg-[#fee2e2] border border-[#fecaca] text-[#b91c1c] font-bold text-[12px] cursor-pointer"
+                        >
+                          Ajukan Void
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))

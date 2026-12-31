@@ -4,12 +4,14 @@ import type { StoreSettings } from '../types';
 interface PengaturanScreenProps {
   settings: StoreSettings;
   onSaveSettings: (next: StoreSettings) => void;
+  onOpenPwaInstall: () => void;
   onLogout: () => void;
 }
 
 export function PengaturanScreen({
   settings,
   onSaveSettings,
+  onOpenPwaInstall,
   onLogout,
 }: PengaturanScreenProps) {
   const [draft, setDraft] = useState<StoreSettings>(settings);
@@ -197,9 +199,17 @@ export function PengaturanScreen({
                   onClick={() =>
                     showToast(`Test Print berhasil dikirim ke ${draft.printerName}`)
                   }
-                  className="w-full h-12 rounded-xl bg-[#f0fdf4] hover:bg-[#dcfce7] border border-[#86efac] text-[#166534] font-bold text-[15px] transition-colors cursor-pointer"
+                  className="w-full min-h-[46px] rounded-xl bg-[#f0fdf4] hover:bg-[#dcfce7] border border-[#86efac] text-[#166534] font-bold text-[15px] transition-colors cursor-pointer"
                 >
                   Test Printer
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onOpenPwaInstall}
+                  className="w-full min-h-[46px] rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-[14px] transition-colors cursor-pointer"
+                >
+                  📲 Pasang Aplikasi / Buat Shortcut
                 </button>
               </div>
             </div>

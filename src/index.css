@@ -10,5 +10,46 @@
 
   .font-mono-num {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Thermal Receipt Print Isolation (58mm / 80mm) */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  #kawa-printable-receipt,
+  #kawa-printable-receipt * {
+    visibility: visible !important;
+  }
+
+  #kawa-printable-receipt {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    margin: 0 !important;
+    padding: 4mm !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  #kawa-printable-receipt[data-paper="58mm"] {
+    width: 58mm !important;
+    max-width: 58mm !important;
+    font-size: 10px !important;
+  }
+
+  #kawa-printable-receipt[data-paper="80mm"] {
+    width: 80mm !important;
+    max-width: 80mm !important;
+    font-size: 12px !important;
   }
 }

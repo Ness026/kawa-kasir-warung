@@ -55,8 +55,10 @@ export function StokBarangScreen({
     onAddProduct({
       name: newName.trim(),
       sku: newSku.trim() || `KW-${Date.now().toString().slice(-4)}`,
+      barcode: `8991002${Math.floor(100000 + Math.random() * 899999)}`,
       category: newCat,
       price: Number(newPrice) || 10000,
+      costPrice: Math.round((Number(newPrice) || 10000) * 0.8),
       stock: Number(newStock) || 0,
       minStock: 10,
       unit: newUnit.trim() || 'Pcs',
@@ -136,7 +138,7 @@ export function StokBarangScreen({
       </div>
 
       {/* Product Inventory Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(175px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-4 sm:gap-5">
         {filtered.map((item) => {
           const isLow = item.stock <= item.minStock;
           return (
@@ -171,7 +173,7 @@ export function StokBarangScreen({
               </div>
 
               <div className="mt-5 pt-4 border-t border-[#e2e8f0]">
-                <div className="flex items-center justify-between gap-2 text-[12px] mb-3 whitespace-nowrap">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] mb-3">
                   <span className="text-[#64748b] font-medium">Stok Tersedia:</span>
                   <span
                     className={`font-bold ${
