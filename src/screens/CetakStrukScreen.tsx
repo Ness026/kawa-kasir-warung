@@ -346,7 +346,14 @@ export function CetakStrukScreen({
             <button
               type="button"
               onClick={() => {
+                document.body.setAttribute('data-print-mode', 'receipt');
+                const cleanup = () => {
+                  document.body.removeAttribute('data-print-mode');
+                  window.removeEventListener('afterprint', cleanup);
+                };
+                window.addEventListener('afterprint', cleanup);
                 window.print();
+                window.setTimeout(cleanup, 1500);
                 showToast(`Perintah cetak (${paperSize}) dikirim ke ${settings.printerName}`);
               }}
               className="w-full min-h-[48px] rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-[15px] transition-colors cursor-pointer"

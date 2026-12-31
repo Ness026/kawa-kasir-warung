@@ -18,18 +18,19 @@
   }
 }
 
-/* Thermal Receipt Print Isolation (58mm / 80mm) */
+/* Thermal Receipt & Barcode Label Print Isolation */
 @media print {
   body * {
     visibility: hidden !important;
   }
 
-  #kawa-printable-receipt,
-  #kawa-printable-receipt * {
+  /* Receipt print mode (default or data-print-mode="receipt") */
+  body:not([data-print-mode="labels"]) #kawa-printable-receipt,
+  body:not([data-print-mode="labels"]) #kawa-printable-receipt * {
     visibility: visible !important;
   }
 
-  #kawa-printable-receipt {
+  body:not([data-print-mode="labels"]) #kawa-printable-receipt {
     position: fixed !important;
     left: 0 !important;
     top: 0 !important;
@@ -41,15 +42,38 @@
     color: #000000 !important;
   }
 
-  #kawa-printable-receipt[data-paper="58mm"] {
+  body:not([data-print-mode="labels"]) #kawa-printable-receipt[data-paper="58mm"] {
     width: 58mm !important;
     max-width: 58mm !important;
     font-size: 10px !important;
   }
 
-  #kawa-printable-receipt[data-paper="80mm"] {
+  body:not([data-print-mode="labels"]) #kawa-printable-receipt[data-paper="80mm"] {
     width: 80mm !important;
     max-width: 80mm !important;
     font-size: 12px !important;
+  }
+
+  /* Barcode Labels print mode (data-print-mode="labels") */
+  body[data-print-mode="labels"] #kawa-printable-labels,
+  body[data-print-mode="labels"] #kawa-printable-labels * {
+    visibility: visible !important;
+  }
+
+  body[data-print-mode="labels"] #kawa-printable-labels {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 4mm !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    overflow: visible !important;
+  }
+
+  body[data-print-mode="labels"] .kawa-label-item {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 }

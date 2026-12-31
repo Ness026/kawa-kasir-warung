@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BarcodeScannerModal } from './components/BarcodeScannerModal';
+import { BarcodeLabelModal } from './components/BarcodeLabelModal';
+import {
+  BarcodeScannerModal,
+  type ScanFeedbackState,
+} from './components/BarcodeScannerModal';
 import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
 import { LowStockOverlay } from './components/LowStockOverlay';
 import { PaymentModal } from './components/PaymentModal';
@@ -28,6 +32,7 @@ import { StokBarangScreen } from './screens/StokBarangScreen';
 import { SupervisorScreen } from './screens/SupervisorScreen';
 import { playBeep, triggerHaptic } from './services/audioFeedback';
 import { DEFAULT_PAYMENT_CHANNELS } from './services/paymentService';
+import { ensureProductBarcodes } from './utils/barcodeUtils';
 import type {
   ApprovalRequest,
   AuditLogEntry,
@@ -99,7 +104,7 @@ export function App() {
     readStorage<StaffAccount[]>('kawa_accounts_v2', INITIAL_ACCOUNTS)
   );
   const [products, setProducts] = useState<Product[]>(() =>
-    readStorage<Product[]>('kawa_products_v2', INITIAL_PRODUCTS)
+    ensureProductBarcodes(readStorage<Product[]>('kawa_products_v2', INITIAL_PRODUCTS))
   );
   const [transactions, setTransactions] = useState<TransactionRecord[]>(() =>
     readStorage<TransactionRecord[]>('kawa_transactions_v2', INITIAL_TRANSACTIONS)
@@ -132,6 +137,14 @@ export function App() {
   // Modals & Overlays
   const [lowStockOpen, setLowStockOpen] = useState(false);
   const [scannerOpen, setScannerOpen] = useState(false);
+  const [scannerInitialMode, setScannerInitialMode] = useState<'continuous' | 'single'>(
+    'continuous'
+  );
+  const singleScanCallbackRef = useRef<((code: string) => void) | null>(null);
+  const [lastScanFeedback, setLastScanFeedback] = useState<ScanFeedbackState>(null);
+  const [labelModalOpen, setLabelModalOpen] = useState(false);
+  const [labelInitialProductId, setLabelInitialProductId] = useState<string | null>(null);
+  const [prefillBarcode, setPrefillBarcode] = useState<string | null>(null);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
   const [pwaModalOpen, setPwaModalOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -356,12 +369,23 @@ export function App() {
 
   const handleBarcodeDetected = useCallback(
     (rawCode: string) => {
+      if (singleScanCallbackRef.current) {
+        playBeep(1120, 85);
+        triggerHaptic(45);
+        const cb = singleScanCallbackRef.current;
+        singleScanCallbackRef.current = null;
+        cb(rawCode);
+        showToast(`Barcode "${rawCode}" berhasil dipindai ke form.`);
+        return;
+      }
+
       const code = rawCode.trim().toLowerCase();
       const found = products.find(
         (p) => p.barcode.toLowerCase() === code || p.sku.toLowerCase() === code
       );
       if (!found) {
         playBeep(360, 140);
+        setLastScanFeedback({ status: 'not_found', code: rawCode.trim(), at: Date.now() });
         showToast(`Barcode "${rawCode}" tidak ditemukan di database produk.`, 'err');
         return;
       }
@@ -390,14 +414,28 @@ export function App() {
           },
           ...prev,
         ]);
+        setLastScanFeedback({
+          status: 'found',
+          product: found,
+          qtyInCart: found.stock + 1,
+          at: Date.now(),
+        });
         showToast(`Scan Gudang: ${found.name} (+1 ${found.unit})`);
       } else {
+        const currentQty = cart.find((c) => c.product.id === found.id)?.qty ?? 0;
+        const nextQty = found.stock > currentQty ? currentQty + 1 : currentQty;
         handleAddToCart(found);
+        setLastScanFeedback({
+          status: 'found',
+          product: found,
+          qtyInCart: nextQty,
+          at: Date.now(),
+        });
         showToast(`Ditambahkan: ${found.name} (${found.barcode})`);
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [products, screen, session.staffName, showToast]
+    [products, cart, screen, session.staffName, showToast]
   );
 
   const previewReceiptNo = generateReceiptNo(transactions.length - INITIAL_TRANSACTIONS.length);
@@ -653,7 +691,12 @@ export function App() {
             onAddToCart={handleAddToCart}
             onUpdateQty={handleUpdateCartQty}
             onClearCart={() => setCart([])}
-            onOpenScanner={() => setScannerOpen(true)}
+            onOpenScanner={() => {
+              singleScanCallbackRef.current = null;
+              setScannerInitialMode('continuous');
+              setLastScanFeedback(null);
+              setScannerOpen(true);
+            }}
             onOpenPayment={(meta) => {
               setPendingCheckout({
                 items: cart,
@@ -685,6 +728,8 @@ export function App() {
         {screen === 'stok' && (
           <StokBarangScreen
             products={products}
+            prefillBarcode={prefillBarcode}
+            onConsumePrefillBarcode={() => setPrefillBarcode(null)}
             onUpdateStock={(id, nextStock) => {
               setProducts((prev) =>
                 prev.map((p) => (p.id === id ? { ...p, stock: nextStock } : p))
@@ -694,6 +739,22 @@ export function App() {
             onAddProduct={(prod) => {
               setProducts((prev) => [{ ...prod, id: `p-${Date.now()}` }, ...prev]);
               showToast(`Barang "${prod.name}" ditambahkan.`);
+            }}
+            onUpdateProduct={(updated) => {
+              setProducts((prev) =>
+                prev.map((p) => (p.id === updated.id ? updated : p))
+              );
+              showToast(`Produk "${updated.name}" diperbarui.`);
+            }}
+            onOpenPrintLabels={(productId) => {
+              setLabelInitialProductId(productId ?? null);
+              setLabelModalOpen(true);
+            }}
+            onRequestSingleScan={(onScanned) => {
+              singleScanCallbackRef.current = onScanned;
+              setScannerInitialMode('single');
+              setLastScanFeedback(null);
+              setScannerOpen(true);
             }}
           />
         )}
@@ -774,7 +835,16 @@ export function App() {
               addAuditLog('STOK_OPNAME', `${target.name}: selisih ${diff} (${reason})`);
               showToast(`Stok opname ${target.name} berhasil disimpan.`);
             }}
-            onOpenScanner={() => setScannerOpen(true)}
+            onOpenScanner={() => {
+              singleScanCallbackRef.current = null;
+              setScannerInitialMode('continuous');
+              setLastScanFeedback(null);
+              setScannerOpen(true);
+            }}
+            onOpenPrintLabels={(productId) => {
+              setLabelInitialProductId(productId ?? null);
+              setLabelModalOpen(true);
+            }}
           />
         )}
 
@@ -869,8 +939,46 @@ export function App() {
       <BarcodeScannerModal
         isOpen={scannerOpen}
         products={products}
-        onClose={() => setScannerOpen(false)}
+        initialMode={scannerInitialMode}
+        role={session.role}
+        cartItemCount={cart.reduce((s, c) => s + c.qty, 0)}
+        cartTotal={(() => {
+          const sub = cart.reduce((s, c) => s + c.product.price * c.qty, 0);
+          return sub + Math.round((sub * settings.taxPercent) / 100);
+        })()}
+        lastScanFeedback={lastScanFeedback}
+        onClose={() => {
+          singleScanCallbackRef.current = null;
+          setScannerOpen(false);
+        }}
         onDetected={handleBarcodeDetected}
+        onFinishAndPay={() => {
+          if (cart.length === 0) return;
+          const sub = cart.reduce((s, c) => s + c.product.price * c.qty, 0);
+          const tax = Math.round((sub * settings.taxPercent) / 100);
+          setPendingCheckout({
+            items: cart,
+            discount: 0,
+            tax,
+            total: sub + tax,
+            customerName: 'Walk-in Customer',
+            note: '',
+            source: 'kasir',
+          });
+          setPaymentModalOpen(true);
+        }}
+        onRegisterUnknownBarcode={(code) => {
+          setScannerOpen(false);
+          setPrefillBarcode(code);
+          setScreen('stok');
+        }}
+      />
+
+      <BarcodeLabelModal
+        isOpen={labelModalOpen}
+        products={products}
+        initialProductId={labelInitialProductId}
+        onClose={() => setLabelModalOpen(false)}
       />
 
       <PaymentModal

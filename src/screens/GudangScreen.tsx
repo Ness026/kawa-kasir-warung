@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { BarcodeSvg } from '../components/BarcodeSvg';
 import { formatRp } from '../data/mockData';
 import type { Product, StaffSession, StockMutation } from '../types';
 
@@ -16,6 +17,7 @@ interface GudangScreenProps {
   onSubmitPo: (productId: string, qty: number, supplier: string) => void;
   onOpname: (productId: string, actualStock: number, reason: string) => void;
   onOpenScanner: () => void;
+  onOpenPrintLabels?: (productId?: string | null) => void;
 }
 
 export function GudangScreen({
@@ -26,6 +28,7 @@ export function GudangScreen({
   onSubmitPo,
   onOpname,
   onOpenScanner,
+  onOpenPrintLabels,
 }: GudangScreenProps) {
   const [tab, setTab] = useState<'masuk' | 'opname' | 'mutasi'>('masuk');
 
@@ -101,13 +104,24 @@ export function GudangScreen({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenScanner}
-          className="min-h-[46px] px-5 rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-[14px] cursor-pointer"
-        >
-          📷 Scan Barcode Gudang (F2)
-        </button>
+        <div className="flex flex-wrap gap-2.5">
+          {onOpenPrintLabels && (
+            <button
+              type="button"
+              onClick={() => onOpenPrintLabels(null)}
+              className="min-h-[46px] px-4 rounded-xl bg-white border border-[#166534] text-[#166534] font-bold text-[13px] cursor-pointer"
+            >
+              🏷️ Cetak Label Gudang
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onOpenScanner}
+            className="min-h-[46px] px-5 rounded-xl bg-[#166534] hover:bg-[#15803d] text-white font-bold text-[14px] cursor-pointer"
+          >
+            📷 Scan Barcode Gudang (F2)
+          </button>
+        </div>
       </div>
 
       {/* 4 Stock Summary Cards */}
@@ -253,6 +267,22 @@ export function GudangScreen({
               📤 Ajukan PO Restock ke Supervisor
             </button>
           </div>
+
+          {(() => {
+            const p = products.find((item) => item.id === selectedProdId);
+            if (!p) return null;
+            return (
+              <div className="mt-4 pt-4 border-t border-[#e2e8f0] flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="text-xs font-bold text-[#64748b]">
+                    BARCODE PRODUK TERPILIH
+                  </div>
+                  <div className="font-bold text-sm text-[#0f172a]">{p.name}</div>
+                </div>
+                <BarcodeSvg value={p.barcode} height={34} width={1.4} fontSize={10} />
+              </div>
+            );
+          })()}
         </form>
       )}
 
